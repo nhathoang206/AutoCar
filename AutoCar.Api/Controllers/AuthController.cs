@@ -10,23 +10,32 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 namespace AutoCar.Api.Controllers;
 [ApiController,Route("api/[controller]")]
-public class AuthController(UserManager<AppUser> users,TokenService tokens,AppDbContext db) : ControllerBase
+public class AuthController(UserManager<AppUser> users,TokenService tokens,AppDbContext db,
+    IWebHostEnvironment environment) : ControllerBase
 {
     [HttpPost("register"),EnableRateLimiting("auth")]
     public async Task<IActionResult> Register(RegisterInput input)
     {
+        if (DevelopmentAdminDefaults.IsDemoEmail(input.Email.Trim()))
+            return BadRequest(new ProblemDetails { Title = "Email này dành cho tài khoản demo.", Status = 400 });
+
+        await using var transaction = await db.Database.BeginTransactionAsync();
         var u=new AppUser{UserName=input.Email,Email=input.Email,FullName=input.FullName,PhoneNumber=input.Phone,LockoutEnabled=true};
         var result=await users.CreateAsync(u,input.Password);
         if(!result.Succeeded)return BadRequest(new ProblemDetails{Title=string.Join(" ",result.Errors.Select(x=>x.Description)),Status=400});
-        await users.AddToRoleAsync(u,"Customer");
-        return StatusCode(201,await tokens.Issue(u));
+        var membership = await users.AddToRoleAsync(u, "Customer");
+        if (!membership.Succeeded)
+            throw new InvalidOperationException($"Could not assign Customer: {string.Join(", ", membership.Errors.Select(e => e.Code))}.");
+        var token = await tokens.Issue(u);
+        await transaction.CommitAsync();
+        return StatusCode(201, token);
     }
     [HttpPost("login"),EnableRateLimiting("auth")]
     public async Task<IActionResult> Login(LoginInput input)
     {
         var identifier=input.Email.Trim();
         var u=identifier.Contains('@')?await users.FindByEmailAsync(identifier):await users.FindByNameAsync(identifier);
-        if(u==null||await users.IsLockedOutAsync(u))return Unauthorized(new ProblemDetails{Title="Email hoặc mật khẩu không hợp lệ.",Status=401});
+        if(u==null||!DevelopmentAdminDefaults.CanSignIn(u,environment)||await users.IsLockedOutAsync(u))return Unauthorized(new ProblemDetails{Title="Email hoặc mật khẩu không hợp lệ.",Status=401});
         if(!await users.CheckPasswordAsync(u,input.Password)) {await users.AccessFailedAsync(u);return Unauthorized(new ProblemDetails{Title="Email hoặc mật khẩu không hợp lệ.",Status=401});}
         await users.ResetAccessFailedCountAsync(u);
         return Ok(await tokens.Issue(u));
@@ -39,7 +48,7 @@ public class AuthController(UserManager<AppUser> users,TokenService tokens,AppDb
         var s=await db.RefreshSessions.SingleOrDefaultAsync(x=>x.TokenHash==hash&&!x.Revoked);
         if(s==null||s.ExpiresAt<=DateTimeOffset.UtcNow)return Unauthorized();
         var u=await users.FindByIdAsync(s.UserId);
-        if(u==null||await users.IsLockedOutAsync(u))return Unauthorized();
+        if(u==null||!DevelopmentAdminDefaults.CanSignIn(u,environment)||await users.IsLockedOutAsync(u))return Unauthorized();
         s.Revoked=true;await db.SaveChangesAsync();
         var result=await tokens.Issue(u);await tx.CommitAsync();return Ok(result);
     }

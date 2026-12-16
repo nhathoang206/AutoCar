@@ -23,7 +23,7 @@ Base URL Development: `http://localhost:5180/api`. Swagger: `/swagger`, OpenAPI 
 
 TokenDto: `accessToken`, `refreshToken`, `expiresAt`, `user{id,email,fullName,phone,address,roles}`. Access token 15 phút, refresh session 7 ngày; refresh token random 64 bytes, database chỉ lưu SHA-256 hash. Rotation dùng transaction và rowversion. Backend kiểm tra session chưa bị thu hồi và người dùng chưa khóa trên mỗi request; role được đọc lại từ SQL để thay đổi quyền có hiệu lực ngay. Sai mật khẩu 5 lần khóa tạm 15 phút. Auth limiter 10 request/phút/IP.
 
-Login chấp nhận tên đăng nhập hoặc email trong field `email` để giữ tương thích với client cũ. Ví dụ `{"email":"admin","password":"YOUR_CONFIGURED_ADMIN_PASSWORD"}`. Register vẫn yêu cầu địa chỉ email hợp lệ. Mật khẩu demo Admin có thể được cấu hình riêng bằng `Seed:AdminPassword` trong local configuration.
+Login chấp nhận tên đăng nhập hoặc email trong field `email` để giữ tương thích với client cũ. Ví dụ Development `{"email":"admin","password":"DemoAdmin@2026!"}`. Register yêu cầu địa chỉ email hợp lệ. Danh sách tài khoản demo nằm trong [README](../README.md).
 
 Web MVC không trả TokenDto ra JavaScript: server gọi login, giữ token trong SessionVault, cookie chỉ chứa phiên MVC được bảo vệ. Các request ghi qua gateway có antiforgery header.
 

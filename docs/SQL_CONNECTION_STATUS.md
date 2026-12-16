@@ -2,7 +2,7 @@
 
 SQL Server is connected successfully when AutoCar is started by Visual Studio under the interactive Windows user.
 
-- Server: `LAPTOP-Q9QL0PUF`, TCP1433 is listening.
+- The local SQL Server was listening on TCP port 1433.
 - Database: `AutoCarDB`; SQL Authentication configured only in ignored `AutoCar.Api/appsettings.Local.json`.
 - `GET http://localhost:5180/health/database` returned `status: connected` with15 brands and78 seeded variants before integration tests.
 - Web `http://localhost:5080/` returned200 and rendered car cards supplied by the API.
@@ -19,4 +19,4 @@ QA car records79/80 were hidden and Pending/Confirmed race orders3/4 were cancel
 
 To reload the latest code, close the running AutoCar.Api and AutoCar.Web console windows, select **AutoCar API + Web** in Visual Studio, then F5. Open `/health/database` for a safe connection/schema diagnosis. The endpoint does not expose passwords or connection strings. Development initialization errors now appear in health details without hiding the failure behind a terminated server process.
 
-SQL login password and website account passwords are separate. Seeded website accounts use `Seed:Password` in the local configuration, not the SQL login password.
+This entry records the October test setup. For current SQL configuration and demo credentials, see the [README](../README.md).

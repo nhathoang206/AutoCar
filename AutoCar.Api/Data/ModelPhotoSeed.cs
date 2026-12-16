@@ -16,7 +16,7 @@ public static class ModelPhotoSeed
         foreach(var car in cars)
         {
             if(car.Images.Count>0)continue;
-            var photo=photos.FirstOrDefault(x=>x.Key==car.CarModel.Brand.Name+" "+car.CarModel.Name);
+            var photo=photos.FirstOrDefault(x=>string.Equals(x.Key,car.CarModel.Brand.Name+" "+car.CarModel.Name,StringComparison.OrdinalIgnoreCase));
             if(photo==null||!Regex.IsMatch(photo.File,"^[a-z0-9-]+\\.webp$")||!File.Exists(Path.Combine(directory,photo.File)))continue;
             car.Images.Add(new CarImage{Url="/catalog/"+photo.File,SortOrder=0});
         }

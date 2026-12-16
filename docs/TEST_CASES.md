@@ -1,6 +1,21 @@
 # Kiểm thử AutoCar
 
-**Cập nhật 30/10/2026:** SQL đã kết nối khi chạy qua Visual Studio; đã chạy một phần integration thật, phát hiện lỗi trả500 khi deadlock và bổ sung xử lý. Xem [kết quả kết nối mới nhất](SQL_CONNECTION_STATUS.md) và `INTEGRATION_RESULTS.json`. Những ghi chú SSPI bên dưới là kết quả phiên sandbox trước đó, không còn là trạng thái của ứng dụng đang chạy từ Visual Studio.
+## Kết quả ngày 16/12/2026
+
+| Nhóm | Kết quả |
+| --- | --- |
+| Restore, build, dotnet test | Các lệnh chạy thành công. Build có 0 lỗi, 0 cảnh báo. Hai bộ kiểm tra console được chạy riêng. |
+| Bộ kiểm tra console | AutoCar.Tests đạt 23/23, AutoCar.Web.Tests đạt 12/12. |
+| SQL Server LocalDB | Trên database trắng, startup tạo 15 hãng, 39 dòng xe, 78 phiên bản, 78 ảnh, 7 người dùng, 3 vai trò và 7 liên kết vai trò. Trên database đã có xe và chưa có tài khoản, startup thêm tài khoản và giữ nguyên mã, giá, tồn kho của phiên bản cũ đặt làm mẫu đối chiếu. |
+| Identity, JWT và Web | Đăng nhập API và Web bằng cả ba vai trò, kiểm tra quyền truy cập, khôi phục vai trò Sales thiếu và chuyển đổi tài khoản demo cũ giữ ID. Mật khẩu tài khoản thường giữ nguyên. Production từ chối đăng nhập demo, refresh token và bearer token demo. |
+| Integration nghiệp vụ | 49/49 trên database thử nghiệm. Bao gồm CRUD, hai đơn tranh một xe, xác nhận và hoàn tồn, thanh toán, doanh thu, lái thử, tư vấn, đánh giá, vòng đời token và phiên Web. |
+| Khởi động lại và đồng thời | Số bản ghi demo và tồn kho giữ nguyên sau restart. Lệnh `--database` cũng giữ nguyên các số đếm sau integration. Hai tiến trình khởi tạo cùng database trắng ghi tổng cộng 1 migration, 78 phiên bản, 7 người dùng, 7 liên kết vai trò và 1 thanh toán demo. |
+
+Các bài kiểm thử trên chạy với Windows Authentication của LocalDB, API và Web thật qua HTTP. Dùng [hướng dẫn kiểm thử](../README.md#6-kiểm-thử-trên-database-riêng) để chạy lại. Chưa chạy bằng SQL Authentication hoặc kiểm tra giao diện trực quan trên trình duyệt.
+
+## Nhật ký phiên 30/10/2026
+
+SQL đã kết nối khi chạy qua Visual Studio. Phiên đó mới chạy một phần integration, phát hiện lỗi HTTP 500 khi deadlock và bổ sung xử lý. [Ghi chú kết nối của phiên trước](SQL_CONNECTION_STATUS.md).
 
 Ngày thực hiện: 30/10/2026. Phân biệt kiểm tra mã/schema, HTTP không cần SQL và integration thật.
 
@@ -45,7 +60,7 @@ Health200; Swagger200; orders401; dashboard401; brand POST anonymous401; registe
 
 ## Integration sau khi sửa kết nối
 
-1. Cấu hình SQL và `Seed:Password`, migrate+seed Development.
+1. Cấu hình SQL cho database thử nghiệm và chạy API Development để migrate và seed tự động. Xem [tài khoản demo](../README.md#4-tài-khoản-và-dữ-liệu-demo).
 2. Chạy cả API/Web; đặt `AUTOCAR_TEST_PASSWORD`, chạy `scripts/Test-Integration.ps1`.
 3. Script kiểm CRUD brands/cars, validation,403,404, version stale409, order vượt stock409, xác nhận hai đơn cạnh tranh cùng một stock, hoàn tồn, Paid→Completed, revenue, lái thử, tư vấn, đánh giá sau mua, refresh rotation/logout và Web homepage gọi API. Kết quả được lưu `INTEGRATION_RESULTS.json`; chưa có file kết quả đạt ở phiên này.
 4. Script giữ QA records phục vụ đối chiếu, không xóa dữ liệu giao dịch. Chỉ chạy ở Development.

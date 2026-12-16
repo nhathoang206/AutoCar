@@ -14,7 +14,9 @@ var builder=WebApplication.CreateBuilder(args);
 builder.Logging.ClearProviders();builder.Logging.AddConsole();
 builder.Services.AddDataProtection().UseEphemeralDataProtectionProvider();
 builder.Services.Configure<Microsoft.AspNetCore.DataProtection.KeyManagement.KeyManagementOptions>(o=>{o.XmlRepository=new MemoryKeyRepository();o.XmlEncryptor=new Microsoft.AspNetCore.DataProtection.XmlEncryption.NullXmlEncryptor();});
-builder.Configuration.AddJsonFile("appsettings.Local.json",optional:true,reloadOnChange:false).AddEnvironmentVariables();
+if (builder.Environment.IsDevelopment())
+    builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: false)
+        .AddEnvironmentVariables().AddCommandLine(args);
 builder.Services.AddDbContext<AppDbContext>(o=>o.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 builder.Services.AddScoped(typeof(IRepository<>),typeof(Repository<>));builder.Services.AddScoped<CarService>();builder.Services.AddScoped<OrderService>();builder.Services.AddScoped<TokenService>();
 builder.Services.AddSingleton<DatabaseStatus>();
@@ -33,9 +35,14 @@ app.MapGet("/health",()=>Results.Ok(new{status="running",service="AutoCar.Api"})
 app.MapGet("/health/database",(AppDbContext db,DatabaseStatus status,IWebHostEnvironment environment)=>status.Check(db,environment));
 if(app.Environment.IsDevelopment()&&builder.Configuration.GetValue<bool>("Database:Initialize"))
 {
-    using var scope=app.Services.CreateScope();var db=scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    try { await db.Database.MigrateAsync();await SeedData.Run(scope.ServiceProvider,builder.Configuration);await ModelPhotoSeed.Run(db,Path.Combine(app.Environment.ContentRootPath,"wwwroot")); }
-    catch(Exception ex) when(ex is Microsoft.Data.SqlClient.SqlException or InvalidOperationException)
+    using var scope = app.Services.CreateScope();
+    try
+    {
+        await DevelopmentDatabase.Initialize(scope.ServiceProvider, builder.Configuration, app.Environment,
+            Path.Combine(app.Environment.ContentRootPath, "wwwroot"));
+    }
+    catch (Exception ex) when (ex is Microsoft.Data.SqlClient.SqlException or InvalidOperationException or
+                               DbUpdateException or ArgumentException or IOException or System.Text.Json.JsonException)
     {
         app.Services.GetRequiredService<DatabaseStatus>().InitializationError=DatabaseStatus.Explain(ex);
         app.Logger.LogError(ex,"Database initialization failed. Open /health/database for diagnosis. {Hint}",DatabaseStatus.Explain(ex));

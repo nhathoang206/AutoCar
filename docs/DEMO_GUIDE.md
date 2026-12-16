@@ -2,7 +2,7 @@
 
 ## Chuẩn bị
 
-1. Kết nối SQL hợp lệ, cấu hình seed password riêng và chạy API để migration/seed.
+1. Thiết lập SQL Server rồi chạy API ở Development để tự migrate và seed. Xem [tài khoản demo](../README.md#4-tài-khoản-và-dữ-liệu-demo).
 2. Build solution; chạy kiểm tra unit/schema và script integration trong Development.
 3. Mở Web5080, Swagger5180, SSMS AutoCarDB. Kiểm tra có15 hãng/78 phiên bản. Không dùng kết quả `/health` để thay thế kiểm tra database.
 4. Mở nhiều cửa sổ/trình duyệt để đăng nhập ba role. Chỉ demo HTTP trên localhost; không đưa credential lên slide hoặc commit.
@@ -39,7 +39,7 @@ Admin dashboard hiển thị số lượng thật, doanh thu Completed+Paid, đ�
 
 ## 7. Restart và lưu dữ liệu
 
-Dừng hai project rồi F5 lại. Kiểm tra xe/đơn vẫn tồn tại trong SQL, đăng nhập lại vì Web session RAM và Development Data Protection ephemeral. Kiểm tra `__EFMigrationsHistory` không tạo trùng bảng. Đây là bước cần chạy thực tế, chưa được xác nhận trong phiên agent có lỗi SSPI.
+Dừng hai project rồi F5 lại. Kiểm tra xe/đơn vẫn tồn tại trong SQL và đăng nhập lại vì phiên Web lưu trong bộ nhớ. Đối chiếu `__EFMigrationsHistory`, số bản ghi demo và tồn kho trước và sau khi khởi động lại.
 
 ## Câu hỏi bảo vệ
 
@@ -49,7 +49,7 @@ Dừng hai project rồi F5 lại. Kiểm tra xe/đơn vẫn tồn tại trong S
 - Đơn hủy có tính doanh thu không? Không; Completed+Paid mới ghi nhận. Tiền đã nhận trước hủy cần hoàn thủ công, có trạng thái RefundRequired.
 - MVC có DbContext không? Không; mọi dữ liệu nghiệp vụ qua API, kiểm tra project references để chứng minh.
 - Token ở đâu? Access/refresh ở server RAM; browser chỉ cookie HttpOnly, antiforgery cho mutation; API xác minh JWT và session SQL.
-- Dữ liệu xe có phải giá hiện tại? Không; toàn bộ seed là minh họa, ảnh SVG tự tạo.
+- Dữ liệu xe có phải giá hiện tại? Seed dùng giá minh họa. Ảnh theo từng dòng xe có nguồn và giấy phép trong danh mục ảnh.
 
 ## Phạm vi chưa tích hợp
 

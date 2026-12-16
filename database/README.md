@@ -1,8 +1,8 @@
 # Database
 
-1. Cấu hình connection string riêng, không commit credential.
-2. Chạy `dotnet run --project AutoCar.Tests -- --database` từ root, hoặc `dotnet ef database update --project AutoCar.Api`.
-3. API Development tự migrate/seed nếu `Database:Initialize=true`.
+1. Cấu hình connection string riêng theo [README](../README.md).
+2. Khởi động API Development với `Database:Initialize=true` để áp dụng migration và seed. Lệnh `dotnet run --project AutoCar.Tests -- --database` từ thư mục gốc cũng chạy cùng trình khởi tạo Development.
+3. Dùng script SQL bên dưới khi cần xử lý schema qua SSMS. Script tạo schema và kiểm tra migration history. Sau đó chạy API Development để thêm dữ liệu demo và tài khoản Identity.
 
 `scripts/AutoCarDB.sql` là script idempotent sinh trực tiếp từ migration. Có thể mở bằng SSMS và chạy bằng tài khoản có quyền tạo database. Không chạy song song migration từ nhiều process; lần đầu khởi tạo chỉ chạy một instance API. Không chạy lại CREATE TABLE thủ công.
 
@@ -29,4 +29,4 @@ FROM Orders GROUP BY Status, PaymentStatus;
 SELECT SUM(Total) AS Revenue FROM Orders WHERE Status='Completed' AND PaymentStatus='Paid';
 ```
 
-Trong phiên agent, migration SQL đã sinh; áp dụng lên server bị lỗi SSPI. Không có bằng chứng seed đã được ghi vào SQL Server cho đến khi bạn chạy với kết nối hợp lệ.
+Để kiểm tra script trên database riêng, tạo một bản sao của file SQL và đổi mọi tham chiếu `AutoCarDB` trong bản sao sang tên thử nghiệm. Dùng cùng tên database trong connection string của API khi kiểm tra seed.

@@ -6,6 +6,12 @@
 .tools/
 tmp/
 **/appsettings.Local.json
+**/appsettings.Local.*.json
+!**/appsettings.Local.example.json
+**/secrets.json
+.env
+.env.*
+!.env.example
 **/wwwroot/uploads/
 *.user
 *.log

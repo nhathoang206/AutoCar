@@ -5,6 +5,7 @@ using AutoCar.Tests;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
 using Microsoft.AspNetCore.Identity;
 using System.ComponentModel.DataAnnotations;
 using AutoCar.Shared.Contracts;
@@ -21,8 +22,27 @@ if(args.Contains("--script"))
 }
 if(args.Contains("--database"))
 {
-    var config=new ConfigurationBuilder().AddJsonFile(Path.Combine(Directory.GetCurrentDirectory(),"AutoCar.Api/appsettings.json")).AddJsonFile(Path.Combine(Directory.GetCurrentDirectory(),"AutoCar.Api/appsettings.Local.json"),true).AddEnvironmentVariables().Build();var services=new ServiceCollection().AddLogging().AddDbContext<AppDbContext>(o=>o.UseSqlServer(config.GetConnectionString("DefaultConnection")));
-    services.AddIdentityCore<AppUser>(o=>{o.Password.RequiredLength=10;o.User.RequireUniqueEmail=true;}).AddRoles<IdentityRole>().AddUserStore<UserStore>().AddRoleStore<RoleStore>();using var provider=services.BuildServiceProvider();using var scope=provider.CreateScope();var db=scope.ServiceProvider.GetRequiredService<AppDbContext>();await db.Database.MigrateAsync();await SeedData.Run(scope.ServiceProvider,config);Console.WriteLine($"SQL Server: {await db.Brands.CountAsync()} brands; {await db.CarVariants.CountAsync()} variants.");return;
+    var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
+    {
+        ContentRootPath = Path.Combine(Directory.GetCurrentDirectory(), "AutoCar.Api"),
+        EnvironmentName = Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT")
+            ?? Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")
+            ?? Environments.Development
+    });
+    if (!builder.Environment.IsDevelopment())
+        throw new InvalidOperationException("--database is a Development-only demo command.");
+
+    builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true).AddEnvironmentVariables();
+    builder.Services.AddDbContext<AppDbContext>(o => o.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+    builder.Services.AddIdentityCore<AppUser>(o => { o.Password.RequiredLength = 10; o.User.RequireUniqueEmail = true; })
+        .AddRoles<IdentityRole>().AddUserStore<UserStore>().AddRoleStore<RoleStore>();
+    using var host = builder.Build();
+    using var scope = host.Services.CreateScope();
+    await DevelopmentDatabase.Initialize(scope.ServiceProvider, builder.Configuration, builder.Environment,
+        Path.Combine(builder.Environment.ContentRootPath, "wwwroot"));
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    Console.WriteLine($"SQL Server: {await db.Brands.CountAsync()} brands; {await db.CarVariants.CountAsync()} variants.");
+    return;
 }
 var failed=0;var count=0;
 void Check(string name,bool ok){count++;Console.WriteLine($"{(ok?"PASS":"FAIL")} {name}");if(!ok)failed++;}

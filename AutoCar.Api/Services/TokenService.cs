@@ -44,7 +44,7 @@ public class TokenService(AppDbContext db,UserManager<AppUser> users,JwtSettings
     }
 }
 public class JwtAuthenticationHandler(IOptionsMonitor<AuthenticationSchemeOptions> options,ILoggerFactory logger,
-    UrlEncoder encoder,JwtSettings settings,AppDbContext db) : AuthenticationHandler<AuthenticationSchemeOptions>(options,logger,encoder)
+    UrlEncoder encoder,JwtSettings settings,AppDbContext db,IWebHostEnvironment environment) : AuthenticationHandler<AuthenticationSchemeOptions>(options,logger,encoder)
 {
     protected override async Task<AuthenticateResult> HandleAuthenticateAsync()
     {
@@ -57,7 +57,7 @@ public class JwtAuthenticationHandler(IOptionsMonitor<AuthenticationSchemeOption
             if(!int.TryParse(principal.FindFirstValue("sid"),out var sid))return AuthenticateResult.Fail("Invalid session");
             var valid=await db.RefreshSessions.AnyAsync(x=>x.Id==sid&&x.UserId==uid&&!x.Revoked&&x.ExpiresAt>DateTimeOffset.UtcNow);
             var u=await db.Users.FindAsync(uid);
-            if(!valid||u==null||u.LockoutEnd>DateTimeOffset.UtcNow)return AuthenticateResult.Fail("Session expired");
+            if(!valid||u==null||u.LockoutEnd>DateTimeOffset.UtcNow||!DevelopmentAdminDefaults.CanSignIn(u,environment))return AuthenticateResult.Fail("Session unavailable");
             // Roles are read from the database so demotion is effective immediately.
             var identity=(ClaimsIdentity)principal.Identity!;
             foreach(var claim in identity.FindAll(ClaimTypes.Role).ToArray())identity.RemoveClaim(claim);

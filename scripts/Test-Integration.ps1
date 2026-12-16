@@ -1,4 +1,8 @@
-param([string]$Api='http://localhost:5180',[string]$Web='http://localhost:5080')
+param(
+    [string]$Api = 'http://localhost:5180',
+    [string]$Web = 'http://localhost:5080',
+    [string]$ResultsPath = (Join-Path $PSScriptRoot '../docs/INTEGRATION_RESULTS.json')
+)
 $ErrorActionPreference='Stop'
 if(-not $env:AUTOCAR_TEST_PASSWORD){throw 'Set AUTOCAR_TEST_PASSWORD to the development seed password. Run only against a development database.'}
 $results=[System.Collections.Generic.List[object]]::new()
@@ -91,8 +95,8 @@ try {
     Call-Api POST 'auth/refresh' @{refreshToken=$customer.refreshToken} '' 401 | Out-Null
     Call-Api POST 'auth/logout' $null $rotated.accessToken 204 | Out-Null
     Call-Api GET 'auth/me' $null $rotated.accessToken 401 | Out-Null
-    $home=Invoke-WebRequest $Web -UseBasicParsing
-    if($home.StatusCode -ne 200 -or $home.Content -notmatch 'car-card'){throw 'MVC home is not displaying API cars.'}
+    $showroomPage=Invoke-WebRequest $Web -UseBasicParsing
+    if($showroomPage.StatusCode -ne 200 -or $showroomPage.Content -notmatch 'car-card'){throw 'MVC home is not displaying API cars.'}
     $loginPage=Invoke-WebRequest "$Web/dang-nhap" -UseBasicParsing -SessionVariable mvc
     $anti=[regex]::Match($loginPage.Content,'name="__RequestVerificationToken"[^>]*value="([^"]+)"').Groups[1].Value
     if(-not $anti){throw 'MVC antiforgery token missing.'}
@@ -103,6 +107,6 @@ try {
     $results.Add([pscustomobject]@{Test='MVC login + server token gateway';Expected=200;Actual=200;Passed=$true})
     Write-Output 'SQL/API/MVC integration scenarios passed. QA records intentionally retained for audit. Restart persistence requires the additional manual check in TEST_CASES.md.'
 } finally {
-    $results | ConvertTo-Json -Depth 10 | Set-Content (Join-Path $PSScriptRoot '../docs/INTEGRATION_RESULTS.json') -Encoding UTF8
+    $results | ConvertTo-Json -Depth 10 | Set-Content $ResultsPath -Encoding UTF8
     $results | Format-Table -AutoSize
 }
