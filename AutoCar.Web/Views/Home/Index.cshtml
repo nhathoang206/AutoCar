@@ -39,7 +39,7 @@
 
 <section class="section subtle" id="collection">
     <div class="container">
-        <div class="section-top"><div><p class="eyebrow">THE SIGNATURE COLLECTION</p><h2>Nổi bật theo <em>cách riêng.</em></h2><p class="section-description">Những lựa chọn dành cho người yêu sự khác biệt.</p></div><a class="btn" href="/xe">Xem toàn bộ bộ sưu tập <span>↗</span></a></div>
+        <div class="section-top"><div><p class="eyebrow">THE SIGNATURE COLLECTION</p><h2>Nổi bật theo <em>cách riêng.</em></h2><p class="section-description">Những lựa chọn dành cho người yêu sự khác biệt.</p></div><a class="btn" href="/xe">Xem toàn bộ xe <span>↗</span></a></div>
         <div class="car-grid">@foreach(var c in Model.Featured.Items.Take(3)){<partial name="_CarCard" model="c" />}</div>
         @if(Model.Featured.Items.Count==0){<div class="empty-state">Bộ sưu tập đang được cập nhật.</div>}
         <div class="collection-footnote"><span>Giá và thông số là dữ liệu minh họa phục vụ đồ án.</span><a href="/so-sanh">Đặt các lựa chọn cạnh nhau — So sánh xe ↗</a></div>

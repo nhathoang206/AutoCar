@@ -1,0 +1,250 @@
+/* Shared typography and surfaces. Loaded after page styles to keep one visual language. */
+:root {
+  --font-body: 'Inter', 'Segoe UI', sans-serif;
+  --font-display: 'Manrope', 'Inter', 'Segoe UI', sans-serif;
+  --ink: #192f32;
+  --muted: #61726f;
+  --teal: #136e64;
+  --teal-light: #edf5ef;
+  --navy: #10292d;
+  --line: #dfe6e1;
+  --subtle: #f5f7f3;
+  --surface: #fff;
+  --radius: 16px;
+  --soft-shadow: 0 12px 36px rgb(22 47 40 / 6%);
+  --bs-body-font-family: var(--font-body);
+  --bs-body-color: var(--ink);
+}
+
+body {
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.75;
+  letter-spacing: 0;
+  font-optical-sizing: auto;
+  background: #fdfefa;
+}
+button, input, select, textarea {font-family: var(--font-body); letter-spacing: 0;}
+h1, h2, h3, h4, h5, h6, .logo {
+  font-family: var(--font-display);
+  font-weight: 650;
+  text-wrap: balance;
+}
+h1 {font-size: clamp(36px, 4.5vw, 64px); line-height: 1.22; letter-spacing: -.035em;}
+h2 {font-size: clamp(30px, 3.1vw, 44px); line-height: 1.3; letter-spacing: -.03em;}
+h3 {line-height: 1.4; letter-spacing: -.02em;}
+h4 {line-height: 1.5; letter-spacing: -.01em;}
+p {text-wrap: pretty;}
+::selection {color: #103d32; background: #d5ecde;}
+:focus-visible {outline: 3px solid var(--teal); outline-offset: 4px;}
+.container {width: min(1320px, calc(100% - clamp(32px, 6vw, 96px)));}
+.section {padding-top: 88px; padding-bottom: 88px;}
+.eyebrow {font-size: 11px; font-weight: 650; letter-spacing: .14em; line-height: 1.8;}
+.section-description {font-size: 16px; line-height: 1.85; color: var(--muted);}
+.fine-print {font-size: 13px; line-height: 1.8;}
+
+/* Comfortable navigation and keyboard access. */
+.skip-link {position: fixed; top: 12px; left: 16px; z-index: 2000; padding: 12px 20px; border-radius: 10px; color: #fff; background: var(--navy); transform: translateY(-180%);}
+.skip-link:focus {color: #fff; transform: none;}
+.site-header {border-bottom-color: var(--line); background: rgb(253 254 250 / 96%);}
+.nav-wrap {min-height: 84px; gap: 28px;}
+.logo {font-size: 34px; font-weight: 800; letter-spacing: -.06em;}
+.main-nav {font-size: 13px; font-weight: 500; gap: 22px;}
+.main-nav a {padding: 29px 0; transition: color .2s;}
+.main-nav a.active {color: var(--teal); font-weight: 600;}
+.main-nav a.active::after {height: 2px; bottom: 17px; border-radius: 2px;}
+.nav-account {font-size: 13px; gap: 16px;}
+.announcement {background: var(--navy); font-size: 10px; letter-spacing: .12em;}
+.announcement span, .announcement a {font-size: 11px;}
+
+/* Buttons and fields use the same type scale throughout the application. */
+.btn {font-size: 14px; font-weight: 600; line-height: 1.6; min-height: 50px; padding: 13px 22px; gap: 18px; border-radius: 10px; letter-spacing: 0;}
+.btn.primary {background: var(--teal); border-color: var(--teal); box-shadow: 0 4px 12px rgb(19 110 100 / 10%);}
+.btn.primary:hover {background: #0d574e; border-color: #0d574e;}
+.btn.small {font-size: 12px; min-height: 40px; padding: 9px 15px; border-radius: 8px;}
+.text-button, .arrow-link {font-size: 14px; font-weight: 500;}
+label, .filter-panel label {font-size: 13px; font-weight: 500; line-height: 1.65; color: #4e625e;}
+input, select, textarea, .filter-panel input, .filter-panel select {
+  font-size: 16px; line-height: 1.6; min-height: 48px; padding: 12px 14px;
+  background: #fff; border-color: #d8e1da; border-radius: 9px;
+}
+input::placeholder, textarea::placeholder {color: #7d8c86; font-weight: 400;}
+input:focus, select:focus, textarea:focus {border-color: var(--teal); box-shadow: 0 0 0 3px rgb(19 110 100 / 10%);}
+input[type=checkbox], input[type=radio], input[type=range] {min-height: auto; accent-color: var(--teal);}
+
+/* Landing page: generous leading for Vietnamese accents and a calmer hierarchy. */
+.hero-premium h1 {font-size: clamp(44px, 5.3vw, 82px); line-height: 1.2; font-weight: 650; letter-spacing: -.04em; max-width: 940px;}
+.hero-premium h1 em {color: #c3e5ce;}
+.hero-premium .hero-content > p:not(.eyebrow) {font-size: 17px; line-height: 1.85; color: #e0e8e2;}
+.hero-premium .eyebrow {font-size: 11px; letter-spacing: .17em;}
+.hero-premium .hero-caption {font-size: 10px; letter-spacing: .12em;}
+.hero-links {gap: 26px;}
+.hero-secondary {font-size: 14px; font-weight: 500;}
+.search-panel {border-radius: 16px; border-color: var(--line); box-shadow: 0 16px 44px rgb(16 41 45 / 7%);}
+.search-panel label {font-size: 12px; font-weight: 500; letter-spacing: 0;}
+.search-panel input, .search-panel select {font-size: 16px; font-weight: 500;}
+.journey-intro h2 {font-size: clamp(28px, 2.8vw, 40px); line-height: 1.45; letter-spacing: -.03em;}
+.intro-copy > p {line-height: 1.9;}
+.brand-tile {background: #fff; border-color: var(--line); border-radius: 12px;}
+.brand-tile strong {font-family: var(--font-display); font-size: 14px; font-weight: 650; letter-spacing: -.01em;}
+.segment-card, .journal-art {border-radius: 16px;}
+.journal-card h3 {font-size: 22px; line-height: 1.55;}
+.experience h2 {font-size: clamp(32px, 3.4vw, 48px); line-height: 1.35; font-weight: 600; letter-spacing: -.03em;}
+.experience-number > span, .experience-mini strong {font-family: var(--font-display); font-weight: 600; letter-spacing: -.04em;}
+.quote-section blockquote {font-family: var(--font-display); line-height: 1.6; letter-spacing: -.025em;}
+.final-cta h2 {line-height: 1.35;}
+
+/* Catalog cards: name, price and supporting detail have distinct visual weights. */
+.car-card {border-color: var(--line); border-radius: 16px; box-shadow: 0 3px 12px rgb(22 47 40 / 3%);}
+.car-card:hover {transform: translateY(-4px); border-color: #b8d0c1; box-shadow: 0 16px 36px rgb(22 47 40 / 8%);}
+.car-image {background: #f0f3ee;}
+.car-content {padding: 24px;}
+.car-meta {font-size: 11px; line-height: 1.6; font-weight: 650; letter-spacing: .1em;}
+.car-meta > span {font-size: 12px; letter-spacing: 0;}
+.car-card h3, .catalog-grid .car-card h3 {font-size: clamp(21px, 1.9vw, 25px); line-height: 1.4; font-weight: 700; letter-spacing: -.025em;}
+.variant {font-size: 14px; line-height: 1.7; margin-bottom: 17px;}
+.car-specs {font-size: 12px; line-height: 1.8; color: #5c7068;}
+.price-label {display: block; font-size: 11px; line-height: 1.7; color: var(--muted); margin-top: 18px;}
+.car-price, .catalog-grid .car-price {font-family: var(--font-display); font-size: clamp(22px, 2vw, 28px); font-weight: 700; line-height: 1.4; letter-spacing: -.025em; color: var(--ink); margin: 4px 0 19px; font-variant-numeric: lining-nums tabular-nums;}
+.car-price small {font-family: var(--font-body); font-size: 11px; font-weight: 500; letter-spacing: .02em; color: var(--muted);}
+.car-actions, .car-actions button {font-size: 13px;}
+.car-actions > a {font-weight: 600;}
+.stock, .catalog-grid .stock {font-size: 11px; line-height: 1.7; margin-top: 18px;}
+.car-tag {font-size: 10px; letter-spacing: .05em; border-radius: 6px;}
+.image-disclosure {font-size: 10px; border-radius: 5px;}
+.page-heading {background: #f1f5ef; padding-top: 42px; padding-bottom: 52px; border-color: var(--line);}
+.page-heading h1 {font-size: clamp(36px, 4.3vw, 60px); line-height: 1.25; letter-spacing: -.035em;}
+.page-heading p:last-child {line-height: 1.8; color: var(--muted);}
+.breadcrumb {font-size: 12px; line-height: 1.7;}
+.filter-panel {background: #fff; border-color: var(--line); border-radius: 16px; box-shadow: none;}
+.filter-panel h3 {font-size: 20px; font-weight: 700;}
+.results-header {font-size: 14px; line-height: 1.7; gap: 16px;}
+.results-header strong {font-weight: 600;}
+.results-header > span {font-size: 12px; padding: 5px 12px; border: 1px solid var(--line); background: #fff; border-radius: 20px; white-space: nowrap;}
+.pagination a {display: grid; place-items: center; min-width: 44px; min-height: 44px; border-radius: 9px;}
+
+/* Product detail: lift the smaller labels and keep numeric information aligned. */
+.product-page {background: #f4f6f2;}
+.product-page .detail-summary, .product-panel {border-color: var(--line); box-shadow: 0 5px 24px rgb(22 47 40 / 3%);}
+.product-page .detail-summary h1 {font-size: clamp(30px, 2.8vw, 40px); line-height: 1.28; font-weight: 700; letter-spacing: -.035em;}
+.product-page .detail-summary .product-variant {font-size: 15px; line-height: 1.7;}
+.product-page .detail-price {font-family: var(--font-display); font-size: clamp(30px, 2.7vw, 40px); line-height: 1.35; font-weight: 700; letter-spacing: -.035em; color: var(--teal); font-variant-numeric: lining-nums tabular-nums;}
+.product-label, .product-brand, .product-availability {font-size: 12px;}
+.product-brand {letter-spacing: .1em;}
+.product-highlights dt {font-size: 11px; line-height: 1.7;}
+.product-highlights dd {font-size: 13px; line-height: 1.65; font-weight: 600;}
+.product-page .product-primary-actions .btn {font-size: 14px; min-height: 48px;}
+.product-consult {font-size: 13px; line-height: 1.8;}
+.product-page .detail-bottom > .text-button, .product-page .detail-bottom > a {font-size: 12px;}
+.product-page .detail-tabs {font-size: 14px; gap: 28px;}
+.product-page .eyebrow {font-size: 10px; line-height: 1.8; letter-spacing: .12em;}
+.product-page h2, .product-page .finance-box h2 {font-size: clamp(24px, 2vw, 29px); line-height: 1.4; font-weight: 650; letter-spacing: -.025em;}
+.product-page .spec-table > div {font-size: 13px; line-height: 1.8; padding-top: 12px; padding-bottom: 12px;}
+.product-page .description-text {font-size: 15px; line-height: 1.9;}
+.product-page .finance-box {background: #edf3e9; border-color: #dae4d5;}
+.product-page .finance-box label {font-size: 13px; line-height: 1.7;}
+.product-page .finance-box input {font-size: 16px; min-height: 48px; border-radius: 9px;}
+.product-page .finance-box .btn {font-size: 13px; min-height: 48px;}
+.product-page .finance-box output strong {font-family: var(--font-display); font-size: clamp(23px, 2vw, 29px); line-height: 1.5; letter-spacing: -.025em; font-variant-numeric: tabular-nums;}
+.product-page .finance-box output small, .product-page .finance-box .product-finance-note {font-size: 11px; line-height: 1.8;}
+.product-image-note {font-size: 11px; line-height: 1.75;}
+
+/* Forms, account, workspace and the assistant share the same body font. */
+.auth-form h1 {font-size: clamp(32px, 3vw, 42px); line-height: 1.3; letter-spacing: -.035em;}
+.auth-form > p {font-size: 15px; line-height: 1.85;}
+.auth-form input {min-height: 54px;}
+.auth-art h2 {font-size: clamp(32px, 3.2vw, 44px); line-height: 1.4; font-weight: 600; letter-spacing: -.035em;}
+.auth-form .btn {width: 100%; min-height: 52px;}
+.panel, .stat-card, .account-row, .app-dialog {border-radius: 16px;}
+.stat-card strong, .revenue-highlight strong {font-family: var(--font-display); font-variant-numeric: tabular-nums; letter-spacing: -.03em;}
+.admin-shell {background: #f4f6f2;}
+.admin-sidebar nav a {font-size: 13px; font-weight: 500; line-height: 1.6;}
+.admin-sidebar nav a.active {background: var(--teal-light); color: var(--teal); box-shadow: inset 3px 0 var(--teal);}
+.admin-topbar h1 {font-size: clamp(28px, 2.7vw, 36px); line-height: 1.35; letter-spacing: -.03em;}
+.data-table th {font-size: 11px; line-height: 1.7; font-weight: 600; letter-spacing: .06em;}
+.data-table td {font-size: 13px; line-height: 1.7; font-variant-numeric: tabular-nums;}
+.account-tabs button {font-size: 14px; font-weight: 500;}
+.chat-launcher {font-family: var(--font-body); font-size: 14px; background: var(--navy); padding: 14px 22px;}
+.chat-panel {font-family: var(--font-body); border-color: var(--line); box-shadow: 0 16px 52px rgb(16 41 45 / 16%);}
+.chat-panel header {font-family: var(--font-display); background: var(--navy);}
+.chat-bubble {font-size: 14px; line-height: 1.8;}
+.chat-panel input {font-size: 16px;}
+.site-footer {background: var(--navy);}
+.site-footer h3 {font-size: 27px; line-height: 1.5; font-weight: 500; letter-spacing: -.025em;}
+.site-footer h4 {font-size: 14px; font-weight: 600;}
+.footer-top > div > a:not(.logo), .footer-top p {font-size: 13px; line-height: 1.9;}
+.footer-bottom {font-size: 11px; line-height: 1.8;}
+
+@media (max-width: 1250px) {
+  .main-nav {font-size: 12px; gap: 16px;}
+  .nav-wrap {gap: 22px;}
+  .nav-account {font-size: 12px; gap: 12px;}
+  .car-content {padding: 21px;}
+}
+@media (max-width: 1050px) {
+  .menu-open .main-nav {top: 84px; font-size: 15px;}
+  .main-nav a {padding: 12px 0;}
+  .main-nav a.active::after {bottom: 5px;}
+  .hero-premium h1 {font-size: clamp(42px, 6.3vw, 64px); max-width: 780px;}
+  .catalog-grid .car-card h3 {font-size: 21px;}
+  .catalog-grid .car-price {font-size: 23px;}
+  .catalog-grid .car-actions, .catalog-grid .car-actions button {font-size: 12px;}
+}
+@media (max-width: 760px) {
+  body {font-size: 15px;}
+  .section {padding-top: 60px; padding-bottom: 60px;}
+  .logo {font-size: 29px;}
+  .nav-account {font-size: 12px; gap: 12px;}
+  .eyebrow {font-size: 10px; letter-spacing: .12em;}
+  .hero-premium h1 {font-size: clamp(38px, 7vw, 54px); line-height: 1.25; letter-spacing: -.035em;}
+  .hero-premium .hero-content > p:not(.eyebrow) {font-size: 15px; line-height: 1.9;}
+  .hero-links {gap: 18px;}
+  .hero-secondary {font-size: 13px;}
+  .search-panel {padding: 24px; border-radius: 14px;}
+  .search-panel .btn {font-size: 14px;}
+  .journey-intro h2 {font-size: 30px; line-height: 1.45;}
+  .car-card h3, .catalog-grid .car-card h3 {font-size: 24px;}
+  .car-price, .catalog-grid .car-price {font-size: 27px;}
+  .car-actions, .car-actions button {font-size: 13px;}
+  .car-specs {font-size: 13px;}
+  .car-content {padding: 23px;}
+  .page-heading {padding: 32px 0 38px;}
+  .page-heading h1 {font-size: clamp(34px, 7vw, 44px);}
+  .page-heading p:last-child {font-size: 14px;}
+  .results-header {font-size: 13px; flex-wrap: wrap;}
+  .product-page .detail-summary h1 {font-size: 32px;}
+  .product-page .detail-price {font-size: 34px;}
+  .product-page .detail-tabs {font-size: 13px; gap: 24px;}
+  .auth-form {padding: 48px 24px;}
+  .admin-sidebar nav a {font-size: 12px; padding: 11px 14px;}
+  .admin-main .stat-card p {font-size: 12px;}
+  .admin-main .stat-card small {font-size: 11px;}
+  .admin-toolbar .btn {font-size: 12px;}
+  .inline-form input, .inline-form select {font-size: 16px;}
+  .data-table td {font-size: 12px;}
+  .footer-top > div > a:not(.logo), .footer-top p {font-size: 13px;}
+}
+@media (max-width: 520px) {
+  .nav-wrap {min-height: 76px; gap: 14px;}
+  .menu-open .main-nav {top: 76px; padding: 18px 20px;}
+  .hero-links {align-items: flex-start; flex-direction: column;}
+  .hero-premium h1 {font-size: clamp(34px, 8.5vw, 44px);}
+  .search-panel {padding: 22px 20px;}
+  .search-panel > div {min-width: 0;}
+  .product-page .detail-summary h1 {font-size: 30px;}
+  .product-page .detail-price {font-size: 32px;}
+  .product-page .product-primary-actions .btn {font-size: 13px; padding: 12px 10px;}
+  .product-page h2, .product-page .finance-box h2 {font-size: 24px;}
+  .product-page .detail-tabs {font-size: 13px;}
+  .product-page .spec-table > div {font-size: 13px;}
+  .product-highlights dt {font-size: 11px;}
+  .product-highlights dd {font-size: 13px;}
+  .product-page .product-related .car-card h3 {font-size: 24px;}
+  .product-page .product-related .car-price {font-size: 27px;}
+  .chat-launcher {font-size: 13px; padding: 13px 18px;}
+  .footer-bottom {gap: 12px;}
+}
+@media (prefers-reduced-motion: reduce) {
+  .car-card:hover {transform: none;}
+}

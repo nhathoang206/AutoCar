@@ -1,10 +1,12 @@
 # AutoCar
 
-AutoCar là website showroom và quản lý bán xe dùng ASP.NET Core .NET 8, SQL Server, EF Core và ASP.NET Core Identity.
+Để các máy dùng chung dữ liệu và ảnh qua Internet, xem [hướng dẫn Supabase Cloud](SUPABASE_SETUP.md). Nhánh `master` hỗ trợ PostgreSQL qua Session pooler, Supabase Storage và chế độ SQL Server dự phòng. Mỗi máy cần cấu hình bí mật riêng trong file local hoặc User Secrets; Git không chứa mật khẩu và khóa Cloud. Cloud không tự chạy migration hoặc seed khi thành viên mở Visual Studio. Hướng dẫn SQL Server cục bộ hiện có tiếp tục ở bên dưới.
+
+AutoCar là website showroom và quản lý bán xe dùng ASP.NET Core .NET 8, SQL Server hoặc PostgreSQL, EF Core và ASP.NET Core Identity.
 
 | Project | Chức năng |
 | --- | --- |
-| `AutoCar.Api` | REST API, danh mục xe, nghiệp vụ, kết nối SQL Server, Identity và JWT |
+| `AutoCar.Api` | REST API, danh mục xe, nghiệp vụ, kết nối SQL Server/PostgreSQL, Identity và JWT |
 | `AutoCar.Web` | Giao diện MVC, đăng nhập bằng cookie và gọi API qua HTTP |
 | `AutoCar.Shared` | DTO và quy tắc kiểm tra dữ liệu dùng chung |
 | `AutoCar.Tests`, `AutoCar.Web.Tests` | Bộ kiểm tra chạy bằng `dotnet run` |

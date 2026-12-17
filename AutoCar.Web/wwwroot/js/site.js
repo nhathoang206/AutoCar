@@ -18,12 +18,17 @@ window.AC={
   saveCompare(ids){sessionStorage.setItem('autocar.compare',JSON.stringify(ids));this.updateCompare();},
   updateCompare(){const n=this.compare().length;const el=document.querySelector('#compare-count');if(el)el.textContent=n?'('+n+')':'';},
   image(c){return c.images?.length?'/media'+c.images[0]:'/car-photo?brand='+encodeURIComponent(c.brand)+'&model='+encodeURIComponent(c.model);},
-  card(c){return `<article class="car-card"><div class="car-image"><a href="/xe/${c.id}"><img src="${this.esc(this.image(c))}" alt="${this.esc(c.displayName)}" loading="lazy"></a><button class="favorite-btn" data-unfavorite="${c.id}" aria-label="Bỏ yêu thích">♥</button></div><div class="car-content"><p class="eyebrow">${this.esc(c.brand)}</p><h3><a href="/xe/${c.id}">${this.esc(c.model)}</a></h3><p>${this.esc(c.name)}</p><div class="car-price">${this.money(c.price)}</div><a href="/xe/${c.id}">Khám phá ↗</a></div></article>`;},
+  card(c){return `<article class="car-card"><div class="car-image"><a href="/xe/${c.id}"><img src="${this.esc(this.image(c))}" alt="${this.esc(c.displayName)}" loading="lazy"></a><button class="favorite-btn" data-unfavorite="${c.id}" aria-label="Bỏ yêu thích">♥</button></div><div class="car-content"><p class="eyebrow">${this.esc(c.brand)}</p><h3><a href="/xe/${c.id}">${this.esc(c.model)}</a></h3><p>${this.esc(c.name)}</p><span class="price-label">Giá tham khảo</span><div class="car-price">${this.money(c.price)}</div><a href="/xe/${c.id}">Khám phá ↗</a></div></article>`;},
   empty(message='Chưa có dữ liệu.'){return `<div class="empty-state">${this.esc(message)}</div>`;},
   error(el,e,retry){el.innerHTML=`<div class="error-state"><strong>Chưa thể tải dữ liệu</strong><p>${this.esc(e.message)}</p><button class="btn retry-button">Thử lại</button></div>`;el.querySelector('button').onclick=retry;}
 };
 document.querySelector('.mobile-toggle')?.addEventListener('click',function(){const open=document.querySelector('.site-header').classList.toggle('menu-open');this.setAttribute('aria-expanded',String(open));});
-document.querySelectorAll('.main-nav a').forEach(a=>{if(a.getAttribute('href')===location.pathname)a.classList.add('active');});
+document.querySelectorAll('.main-nav a').forEach(a=>{
+  const href=a.getAttribute('href'),exact=href===location.pathname;
+  if(exact||(href!=='/'&&location.pathname.startsWith(href+'/'))){
+    a.classList.add('active');a.setAttribute('aria-current',exact?'page':'location');
+  }
+});
 AC.updateCompare();
 document.addEventListener('click',async e=>{
   const target=e.target.closest('button,a');if(!target)return;

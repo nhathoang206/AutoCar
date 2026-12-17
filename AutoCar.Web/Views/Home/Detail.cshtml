@@ -1,19 +1,128 @@
 @inject AutoCar.Web.Services.CarPhotoCatalog Photos
 @model AutoCar.Web.ViewModels.DetailVm
-@{var c=Model.Car;ViewData["Title"]=$"{c.DisplayName} · {c.Price:N0} VNĐ";ViewData["Description"]=c.Description;var imgs=c.Images.Length>0?c.Images.Select(x=>"/media"+x).ToArray():new[]{Photos.Image(c)};}
-<section class="container section"><div class="breadcrumb"><a href="/">Trang chủ</a> / <a href="/xe">Ô tô</a> / @c.Brand @c.Model</div><div class="detail-grid"><div><div class="gallery-main"><button class="gallery-zoom" data-fullscreen aria-label="Xem ảnh toàn màn hình">⛶</button><img id="main-car-image" src="@imgs[0]" alt="@c.DisplayName – hình minh họa" onerror="this.onerror=null;this.src='/images/car-pending.svg'" /></div><div class="gallery-thumbs">@foreach(var img in imgs){<button data-gallery="@img"><img src="@img" alt="Ảnh @c.DisplayName" /></button>}</div><p class="fine-print">Hình ảnh, giá và thông số minh họa phục vụ đồ án.</p></div><div class="detail-summary"><p class="eyebrow">@c.Brand · @c.Year</p><h1>@c.Brand @c.Model</h1><p>@c.Name</p><span class="badge-soft">@(c.Stock>0?$"Còn {c.Stock} xe":"Liên hệ đặt trước")</span><div class="detail-price">@c.Price.ToString("N0") <small>VNĐ</small></div><div class="detail-quick"><span>@c.Fuel</span><span>@c.Transmission</span><span>@c.Seats chỗ</span></div><button class="btn primary" data-open="order-form">Đặt xe của bạn ↗</button><button class="btn" data-open="booking-form">Đặt lịch lái thử</button><button class="text-button" data-open="quote-form">Yêu cầu báo giá & tư vấn →</button><div class="detail-bottom"><button class="text-button" data-favorite="@c.Id">♡ Lưu yêu thích</button><button class="text-button" data-compare="@c.Id">＋ So sánh xe</button></div></div></div>
-@if(ViewBag.Has360 == true){
-<section class="car360" id="car360" data-style="@c.BodyStyle" data-seed="@c.Id">
-<div class="section-top"><div><p class="eyebrow">EXPLORE EVERY ANGLE</p><h2>@c.Brand @c.Model · 360°</h2></div><span class="badge-soft">3D minh họa</span></div>
-<canvas tabindex="0" role="img" aria-label="Mô hình xe 3D minh họa. Kéo hoặc dùng phím mũi tên để xoay."></canvas>
-<div class="spin-controls"><button type="button" class="btn" data-spin-step="-15" aria-label="Xoay trái">←</button><button type="button" class="btn" data-spin-play aria-pressed="false">Tự động xoay</button><button type="button" class="btn" data-spin-reset>Đặt lại</button><button type="button" class="btn" data-spin-step="15" aria-label="Xoay phải">→</button></div>
-<label class="spin-angle">Góc nhìn <input type="range" min="0" max="359" value="35" aria-label="Góc xoay xe" /><output>35°</output></label>
-<p class="fine-print">Kéo để xoay 360° · Cuộn để thu phóng. Mô hình mô phỏng kiểu dáng, không phải bản dựng chính xác của dòng xe.</p>
-</section>
+@{
+    var c = Model.Car;
+    ViewData["Title"] = $"{c.DisplayName} · {c.Price:N0} VNĐ";
+    ViewData["Description"] = c.Description;
+    var imgs = c.Images.Length > 0 ? c.Images.Select(x => "/media" + x).ToArray() : new[] { Photos.Image(c) };
+    var relatedCars = Model.Related.Items.Where(x => x.Id != c.Id).Take(3).ToArray();
+    var specifications = new[] {
+        ("Thương hiệu", c.Brand), ("Dòng xe", c.Model), ("Phiên bản", c.Name), ("Năm sản xuất", c.Year.ToString()),
+        ("Kiểu dáng", c.BodyStyle), ("Xuất xứ", c.Origin), ("Số chỗ", $"{c.Seats} chỗ"), ("Nhiên liệu", c.Fuel),
+        ("Động cơ", c.Engine), ("Công suất", c.Power), ("Mô-men xoắn", c.Torque), ("Hộp số", c.Transmission),
+        ("Dẫn động", c.Drivetrain), ("Màu sắc", c.Colors), ("Kích thước", c.Dimensions), ("Tiêu hao / Phạm vi", c.Consumption)
+    };
 }
-@if(c.Images.Length==0||c.Images[0].StartsWith("/catalog/")){@if(Photos.Find(c.Brand,c.Model) is {} credit){<p class="fine-print photo-credit">Ảnh: @credit.Artist · <a href="@credit.Source" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a> · <a href="@credit.LicenseUrl" target="_blank" rel="noopener noreferrer">@credit.License</a>. Ảnh tham khảo dòng xe, có thể khác năm, phiên bản và thị trường; đã thu nhỏ và chuyển WebP.</p>}}
-<div class="detail-tabs"><a href="#specifications">Thông số</a><a href="#description">Trang bị & mô tả</a><a href="#finance">Ước tính trả góp</a><a href="#reviews">Đánh giá</a></div><div class="detail-lower"><section id="specifications"><p class="eyebrow">IN THE DETAILS</p><h2>Thông số kỹ thuật.</h2><dl class="spec-table">@foreach(var spec in new[]{("Thương hiệu",c.Brand),("Dòng xe",c.Model),("Phiên bản",c.Name),("Năm sản xuất",c.Year.ToString()),("Kiểu dáng",c.BodyStyle),("Xuất xứ",c.Origin),("Số chỗ",c.Seats.ToString()),("Nhiên liệu",c.Fuel),("Động cơ",c.Engine),("Công suất",c.Power),("Mô-men xoắn",c.Torque),("Hộp số",c.Transmission),("Dẫn động",c.Drivetrain),("Màu sắc",c.Colors),("Kích thước",c.Dimensions),("Tiêu hao / Phạm vi",c.Consumption)}){<div><dt>@spec.Item1</dt><dd>@spec.Item2</dd></div>}</dl></section><section id="description"><p class="eyebrow">CRAFTED FOR YOU</p><h2>Trang bị & trải nghiệm.</h2><p class="description-text">@c.Description</p></section></div>
-<section id="finance" class="finance-box"><div><p class="eyebrow">PLAN YOUR JOURNEY</p><h2>Chủ động kế hoạch tài chính.</h2><p>Mô phỏng khoản vay trả góp theo dư nợ giảm dần với khoản trả đều. Lãi suất giả định, không phải cam kết tín dụng.</p></div><form id="finance-form"><label>Giá xe (VNĐ)<input name="price" type="number" value="@c.Price.ToString("0",System.Globalization.CultureInfo.InvariantCulture)" min="1" required /></label><label>Trả trước (%)<input name="down" type="number" value="30" min="0" max="100" required /></label><label>Thời hạn (tháng)<input name="months" type="number" value="60" min="1" max="360" required /></label><label>Lãi suất (%/năm)<input name="rate" type="number" step="0.1" value="8" min="0" max="50" required /></label><button class="btn primary">Tính khoản trả hàng tháng</button><output id="finance-result" aria-live="polite"></output></form></section>
-<section id="reviews" class="section"><h2>Góc nhìn từ người sở hữu.</h2><div id="reviews-list" data-car="@c.Id" class="remote-list">Đang tải đánh giá…</div>@if(User.IsInRole("Customer")){<form class="api-form panel" data-endpoint="reviews"><input type="hidden" name="carId" value="@c.Id" data-number /><label>Đánh giá<select name="rating" data-number><option value="5">5 sao</option><option value="4">4 sao</option><option value="3">3 sao</option><option value="2">2 sao</option><option value="1">1 sao</option></select></label><label>Chia sẻ trải nghiệm<textarea name="comment" required maxlength="2000"></textarea></label><p class="fine-print">Chỉ khách hàng đã hoàn tất mua xe được đánh giá.</p><button class="btn primary">Gửi đánh giá</button></form>}</section>
-<section class="section"><div class="section-top"><h2>Cùng phong cách, thêm lựa chọn.</h2><a href="/xe?BrandId=@c.BrandId">Xem thêm ↗</a></div><div class="car-grid">@foreach(var related in Model.Related.Items.Where(x=>x.Id!=c.Id).Take(3)){<partial name="_CarCard" model="related" />}</div></section></section>
+@section Styles {
+    <link rel="stylesheet" href="/css/detail.css" asp-append-version="true" />
+}
+<div class="product-page">
+    <div class="container product-container">
+        <nav class="product-breadcrumb" aria-label="Đường dẫn">
+            <a href="/">Trang chủ</a><span aria-hidden="true">/</span><a href="/xe">Bộ sưu tập</a><span aria-hidden="true">/</span><span aria-current="page">@c.Brand @c.Model</span>
+            <a class="product-back" href="/xe">← Khám phá xe khác</a>
+        </nav>
+        <div class="product-hero">
+            <div class="product-gallery">
+                <div class="gallery-main">
+                    <span class="product-photo-label">@c.BodyStyle · @c.Year</span>
+                    <button type="button" class="gallery-zoom" data-fullscreen aria-label="Xem ảnh toàn màn hình" title="Xem toàn màn hình">⛶</button>
+                    <img id="main-car-image" src="@imgs[0]" alt="@c.DisplayName – hình minh họa" fetchpriority="high" decoding="async" onerror="this.onerror=null;this.src='/images/car-pending.svg'" />
+                    @if (imgs.Length > 1) {
+                        <div class="product-gallery-controls">
+                            <button type="button" data-gallery-step="-1" aria-label="Ảnh trước">←</button>
+                            <span data-gallery-count aria-live="polite">1 / @imgs.Length</span>
+                            <button type="button" data-gallery-step="1" aria-label="Ảnh tiếp theo">→</button>
+                        </div>
+                    }
+                </div>
+                @if (imgs.Length > 1) {
+                    <div class="gallery-thumbs" role="group" aria-label="Chọn ảnh xe">
+                        @for (var n = 0; n < imgs.Length; n++) {
+                            <button type="button" data-gallery="@imgs[n]" aria-label="Xem ảnh @(n + 1) của @c.DisplayName" aria-pressed="@(n == 0 ? "true" : "false")"><img src="@imgs[n]" alt="" loading="lazy" onerror="this.onerror=null;this.src='/images/car-pending.svg'" /></button>
+                        }
+                    </div>
+                }
+                <div class="product-image-note">
+                    <span>Hình ảnh tham khảo · Giá & thông số minh họa</span>
+                    @if ((c.Images.Length == 0 || c.Images[0].StartsWith("/catalog/")) && Photos.Find(c.Brand, c.Model) is {} credit) {
+                        <details class="product-photo-credit"><summary>Nguồn ảnh</summary><p>@credit.Artist · <a href="@credit.Source" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a> · <a href="@credit.LicenseUrl" target="_blank" rel="noopener noreferrer">@credit.License</a>. Ảnh có thể khác năm, phiên bản và thị trường, đã thu nhỏ và chuyển WebP.</p></details>
+                    }
+                </div>
+            </div>
+            <section class="detail-summary" aria-labelledby="product-title">
+                <div class="product-summary-top"><span class="product-brand">@c.Brand</span><span class="product-availability @(c.Stock > 0 ? "" : "is-preorder")"><span aria-hidden="true">●</span> @(c.Stock > 0 ? $"Còn {c.Stock} xe" : "Liên hệ đặt trước")</span></div>
+                <h1 id="product-title">@c.Brand @c.Model</h1>
+                <p class="product-variant">@c.Name <span>· @c.Year</span></p>
+                <div class="product-price-block"><span class="product-label">Giá bán minh họa</span><div class="detail-price">@c.Price.ToString("N0") <small>VNĐ</small></div></div>
+                <dl class="product-highlights">
+                    @foreach (var item in new[] { ("Nhiên liệu", c.Fuel), ("Hộp số", c.Transmission), ("Chỗ ngồi", $"{c.Seats} chỗ"), ("Kiểu dáng", c.BodyStyle) }) {
+                        <div><dt>@item.Item1</dt><dd>@item.Item2</dd></div>
+                    }
+                </dl>
+                <div class="product-primary-actions"><button type="button" class="btn primary" data-open="order-form">Đặt xe của bạn <span aria-hidden="true">↗</span></button><button type="button" class="btn" data-open="booking-form">Đặt lịch lái thử</button></div>
+                <button type="button" class="product-consult" data-open="quote-form">Yêu cầu báo giá & tư vấn <span aria-hidden="true">↗</span></button>
+                <div class="detail-bottom"><button type="button" class="text-button" data-favorite="@c.Id">♡ Lưu yêu thích</button><button type="button" class="text-button" data-compare="@c.Id">＋ So sánh xe</button><a href="#finance">Ước tính trả góp ↓</a></div>
+            </section>
+        </div>
+        <nav class="detail-tabs" aria-label="Nội dung chi tiết xe">
+            <a href="#specifications" class="is-active" aria-current="location">Thông số kỹ thuật</a><a href="#description">Trang bị & mô tả</a><a href="#finance">Ước tính trả góp</a><a href="#reviews">Đánh giá</a>
+        </nav>
+        <div class="product-body">
+            <div class="product-information">
+                <section id="specifications" class="product-panel">
+                    <div class="product-section-heading"><div><p class="eyebrow">TỔNG QUAN CHI TIẾT</p><h2>Thông số kỹ thuật</h2></div><span class="product-section-number" aria-hidden="true">01</span></div>
+                    <dl class="spec-table">@foreach (var spec in specifications) { <div><dt>@spec.Item1</dt><dd>@(string.IsNullOrWhiteSpace(spec.Item2) ? "Đang cập nhật" : spec.Item2)</dd></div> }</dl>
+                </section>
+                <section id="description" class="product-panel">
+                    <div class="product-section-heading"><div><p class="eyebrow">KHÁM PHÁ CHIẾC XE</p><h2>Trang bị & trải nghiệm</h2></div><span class="product-section-number" aria-hidden="true">02</span></div>
+                    <p class="description-text">@(string.IsNullOrWhiteSpace(c.Description) ? "Thông tin trang bị đang được cập nhật. Liên hệ showroom để được tư vấn thêm về phiên bản này." : c.Description)</p>
+                    @if (ViewBag.Has360 == true) {
+                        <details class="product-360-disclosure">
+                            <summary><span>Khám phá góc nhìn 360° <small>Mô hình 3D minh họa</small></span><span class="product-disclosure-plus" aria-hidden="true">＋</span></summary>
+                            <section class="car360" id="car360" data-style="@c.BodyStyle" data-seed="@c.Id" aria-label="Góc nhìn xe 360 độ">
+                                <canvas tabindex="0" role="img" aria-label="Mô hình xe 3D minh họa. Kéo hoặc dùng phím mũi tên để xoay."></canvas>
+                                <div class="spin-controls"><button type="button" class="btn" data-spin-step="-15" aria-label="Xoay trái">←</button><button type="button" class="btn" data-spin-play aria-pressed="false">Tự động xoay</button><button type="button" class="btn" data-spin-reset>Đặt lại</button><button type="button" class="btn" data-spin-step="15" aria-label="Xoay phải">→</button></div>
+                                <label class="spin-angle">Góc nhìn <input type="range" min="0" max="359" value="35" aria-label="Góc xoay xe" /><output>35°</output></label>
+                                <p class="fine-print">Kéo để xoay · Cuộn để thu phóng. Mô hình mô phỏng kiểu dáng, không phải bản dựng chính xác của dòng xe.</p>
+                            </section>
+                        </details>
+                    }
+                </section>
+                <section id="reviews" class="product-panel">
+                    <div class="product-section-heading"><div><p class="eyebrow">TRẢI NGHIỆM THỰC TẾ</p><h2>Đánh giá từ người sở hữu</h2></div><span class="product-section-number" aria-hidden="true">03</span></div>
+                    <div id="reviews-list" data-car="@c.Id" class="remote-list" aria-live="polite">Đang tải đánh giá…</div>
+                    @if (User.IsInRole("Customer")) {
+                        <form class="api-form product-review-form" data-endpoint="reviews"><input type="hidden" name="carId" value="@c.Id" data-number /><label>Đánh giá<select name="rating" data-number><option value="5">5 sao</option><option value="4">4 sao</option><option value="3">3 sao</option><option value="2">2 sao</option><option value="1">1 sao</option></select></label><label>Chia sẻ trải nghiệm<textarea name="comment" required maxlength="2000" rows="3"></textarea></label><p class="fine-print">Chỉ khách hàng đã hoàn tất mua xe được đánh giá.</p><button class="btn primary">Gửi đánh giá</button></form>
+                    }
+                </section>
+            </div>
+            <aside class="product-finance-column" aria-label="Kế hoạch tài chính">
+                <section id="finance" class="finance-box">
+                    <div class="product-section-heading"><div><p class="eyebrow">KẾ HOẠCH CỦA BẠN</p><h2>Ước tính trả góp</h2></div><span class="product-finance-symbol" aria-hidden="true">↗</span></div>
+                    <p class="product-finance-intro">Chọn mức trả trước và thời hạn phù hợp với bạn.</p>
+                    <form id="finance-form">
+                        <label class="product-finance-price">Giá xe (VNĐ)<input name="price" type="number" value="@c.Price.ToString("0", System.Globalization.CultureInfo.InvariantCulture)" min="1" required /></label>
+                        <label>Trả trước (%)<input name="down" type="number" value="30" min="0" max="100" required /></label>
+                        <label>Thời hạn (tháng)<input name="months" type="number" value="60" min="1" max="360" required /></label>
+                        <label class="product-finance-rate">Lãi suất (%/năm)<input name="rate" type="number" step="0.1" value="8" min="0" max="50" required /></label>
+                        <button class="btn primary" type="submit">Tính khoản trả hàng tháng <span aria-hidden="true">→</span></button>
+                        <div class="product-finance-estimate"><span>Khoản trả ước tính</span><output id="finance-result" aria-live="polite">Nhập thông tin để tính khoản vay.</output></div>
+                    </form>
+                    <p class="product-finance-note">Tính theo dư nợ giảm dần với khoản trả đều. Lãi suất giả định, không phải cam kết tín dụng.</p>
+                </section>
+            </aside>
+        </div>
+        @if (relatedCars.Length > 0) {
+            <section class="product-related" aria-labelledby="related-title">
+                <div class="product-section-heading"><div><p class="eyebrow">TIẾP TỤC KHÁM PHÁ</p><h2 id="related-title">Thêm lựa chọn dành cho bạn</h2></div><a href="/xe?BrandId=@c.BrandId" class="product-related-link">Xem tất cả <span aria-hidden="true">↗</span></a></div>
+                <div class="car-grid">@foreach (var related in relatedCars) { <partial name="_CarCard" model="related" /> }</div>
+            </section>
+        }
+    </div>
+</div>
 @foreach(var form in new[]{("order-form","orders","Đặt xe",true),("booking-form","test-drive-bookings","Đặt lịch lái thử",false),("quote-form","quote-requests","Yêu cầu báo giá",false)}){<dialog id="@form.Item1" class="app-dialog"><button class="dialog-close" data-close aria-label="Đóng">×</button><p class="eyebrow">AUTOCAR CONCIERGE</p><h2>@form.Item3</h2><p>@c.Brand @c.Model · @c.Price.ToString("N0") VNĐ (minh họa)</p>@if(User.IsInRole("Customer")){<form class="api-form" data-endpoint="@form.Item2"><input name="carId" value="@c.Id" type="hidden" data-number />@if(form.Item4){<label>Số lượng<input type="number" name="quantity" value="1" min="1" max="5" data-number required /></label><label>Ghi chú<textarea name="note" maxlength="1000"></textarea></label><p class="fine-print">Yêu cầu chưa giữ tồn kho. Nhân viên sẽ xác nhận tình trạng xe và liên hệ thanh toán thủ công.</p>}else{<label>Số điện thoại<input name="phone" type="tel" required maxlength="20" /></label>@if(form.Item1=="booking-form"){<label>Thời gian<input type="datetime-local" name="scheduledAt" required /></label><label>Ghi chú<textarea name="note" maxlength="1000"></textarea></label>}else{<label>Nội dung tư vấn<textarea name="message" maxlength="1000"></textarea></label>}}<button class="btn primary">Gửi yêu cầu ↗</button></form>}else{<p>Vui lòng đăng nhập tài khoản khách hàng để tiếp tục.</p><a href="/dang-nhap" class="btn primary">Đăng nhập</a>}</dialog>}
+
+@section Scripts {
+    <script src="/js/detail.js" asp-append-version="true"></script>
+}

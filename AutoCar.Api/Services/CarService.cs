@@ -11,7 +11,11 @@ public class CarService(AppDbContext db)
     {
         var q=Full.AsNoTracking();
         if(!admin||!f.IncludeHidden)q=q.Where(x=>x.IsVisible&&x.CarModel.Brand.IsActive);
-        if(!string.IsNullOrWhiteSpace(f.Search))q=q.Where(x=>x.Name.Contains(f.Search)||x.CarModel.Name.Contains(f.Search)||x.CarModel.Brand.Name.Contains(f.Search)||x.Code.Contains(f.Search));
+        if(!string.IsNullOrWhiteSpace(f.Search))
+        {
+            if(db.Database.IsNpgsql()) {var pattern=SearchPattern.Contains(f.Search);q=q.Where(x=>EF.Functions.ILike(x.Name,pattern)||EF.Functions.ILike(x.CarModel.Name,pattern)||EF.Functions.ILike(x.CarModel.Brand.Name,pattern)||EF.Functions.ILike(x.Code,pattern));}
+            else q=q.Where(x=>x.Name.Contains(f.Search)||x.CarModel.Name.Contains(f.Search)||x.CarModel.Brand.Name.Contains(f.Search)||x.Code.Contains(f.Search));
+        }
         if(f.BrandId.HasValue)q=q.Where(x=>x.CarModel.BrandId==f.BrandId);
         if(f.MinPrice.HasValue)q=q.Where(x=>x.Price>=f.MinPrice);
         if(f.MaxPrice.HasValue)q=q.Where(x=>x.Price<=f.MaxPrice);
@@ -30,7 +34,7 @@ public class CarService(AppDbContext db)
     public async Task Validate(CarInput i)
     {
         if(!await db.CarModels.AnyAsync(x=>x.Id==i.CarModelId))throw new BusinessException(400,"Dòng xe không tồn tại.");
-        if(i.Images.Length>12||i.Images.Any(x=>string.IsNullOrWhiteSpace(x)||!(x.StartsWith("/uploads/",StringComparison.Ordinal)||System.Text.RegularExpressions.Regex.IsMatch(x,"^/catalog/[a-z0-9-]+\\.webp$"))||x.Contains("..")||!new[]{".jpg",".png",".webp"}.Contains(Path.GetExtension(x).ToLowerInvariant())))
+        if(i.Images.Length>12||i.Images.Any(x=>!ImageStorage.IsImagePath(x)))
             throw new BusinessException(400,"Ảnh phải được tải lên API; tối đa 12 ảnh.");
     }
     public async Task<CarDto> Create(CarInput i)

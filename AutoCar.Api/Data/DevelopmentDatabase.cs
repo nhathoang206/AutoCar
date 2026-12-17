@@ -13,6 +13,8 @@ public static class DevelopmentDatabase
             throw new InvalidOperationException("Demo database initialization requires Development.");
 
         var db = services.GetRequiredService<AppDbContext>();
+        if (!db.Database.IsSqlServer())
+            throw new InvalidOperationException("Development demo initialization is SQL Server only. Use explicit Cloud maintenance commands for PostgreSQL.");
         var connection = new SqlConnectionStringBuilder(db.Database.GetConnectionString());
         if (string.IsNullOrWhiteSpace(connection.DataSource) || string.IsNullOrWhiteSpace(connection.InitialCatalog))
             throw new InvalidOperationException("Configure ConnectionStrings:DefaultConnection with a server and database.");

@@ -15,3 +15,7 @@ tmp/
 **/wwwroot/uploads/
 *.user
 *.log
+**/cloud-transfer*.json
+**/cloud-transfer*.sql
+**/*.dump
+**/*.bak

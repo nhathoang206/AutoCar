@@ -15,7 +15,7 @@ public class BrandsController(IRepository<Brand> repo,AppDbContext db) : Control
     {
         if(page<1||page>100000||pageSize<1||pageSize>100)throw new BusinessException(400,"Phân trang không hợp lệ.");
         var q=db.Brands.AsNoTracking().Where(x=>(includeHidden&&User.IsInRole("Admin"))||x.IsActive);
-        if(search!=null)q=q.Where(x=>x.Name.Contains(search));
+        if(search!=null){if(db.Database.IsNpgsql()){var pattern=SearchPattern.Contains(search);q=q.Where(x=>EF.Functions.ILike(x.Name,pattern));}else q=q.Where(x=>x.Name.Contains(search));}
         return new(await q.OrderBy(x=>x.Name).Skip((page-1)*pageSize).Take(pageSize).Select(x=>new BrandDto(x.Id,x.Name,x.LogoUrl,x.IsActive)).ToListAsync(),await q.CountAsync(),page,pageSize);
     }
     [HttpGet("{id:int}")]
@@ -37,5 +37,5 @@ public class BrandsController(IRepository<Brand> repo,AppDbContext db) : Control
         if(await db.CarModels.AnyAsync(x=>x.BrandId==id))b.IsActive=false;else await repo.DeleteAsync(id);
         await repo.SaveAsync();return NoContent();
     }
-    private static void ValidateLogo(string? url){if(url!=null&&(!url.StartsWith("/uploads/")||url.Contains("..")))throw new BusinessException(400,"Logo phải được tải lên API.");}
+    private static void ValidateLogo(string? url){if(url!=null&&!ImageStorage.IsImagePath(url,allowCatalog:false))throw new BusinessException(400,"Logo phải được tải lên API.");}
 }

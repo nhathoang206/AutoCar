@@ -11,6 +11,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AutoCar.Web", "AutoCar.Web\
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AutoCar.Tests", "AutoCar.Tests\AutoCar.Tests.csproj", "{AFD0D2E9-E972-4C8B-AC8D-71FCA92444F0}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AutoCar.Web.Tests", "AutoCar.Web.Tests\AutoCar.Web.Tests.csproj", "{E845AFD7-4E87-42F1-9475-06F6871B3FB9}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -69,6 +71,18 @@ Global
 		{AFD0D2E9-E972-4C8B-AC8D-71FCA92444F0}.Release|x64.Build.0 = Release|Any CPU
 		{AFD0D2E9-E972-4C8B-AC8D-71FCA92444F0}.Release|x86.ActiveCfg = Release|Any CPU
 		{AFD0D2E9-E972-4C8B-AC8D-71FCA92444F0}.Release|x86.Build.0 = Release|Any CPU
+		{E845AFD7-4E87-42F1-9475-06F6871B3FB9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E845AFD7-4E87-42F1-9475-06F6871B3FB9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E845AFD7-4E87-42F1-9475-06F6871B3FB9}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{E845AFD7-4E87-42F1-9475-06F6871B3FB9}.Debug|x64.Build.0 = Debug|Any CPU
+		{E845AFD7-4E87-42F1-9475-06F6871B3FB9}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{E845AFD7-4E87-42F1-9475-06F6871B3FB9}.Debug|x86.Build.0 = Debug|Any CPU
+		{E845AFD7-4E87-42F1-9475-06F6871B3FB9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E845AFD7-4E87-42F1-9475-06F6871B3FB9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E845AFD7-4E87-42F1-9475-06F6871B3FB9}.Release|x64.ActiveCfg = Release|Any CPU
+		{E845AFD7-4E87-42F1-9475-06F6871B3FB9}.Release|x64.Build.0 = Release|Any CPU
+		{E845AFD7-4E87-42F1-9475-06F6871B3FB9}.Release|x86.ActiveCfg = Release|Any CPU
+		{E845AFD7-4E87-42F1-9475-06F6871B3FB9}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

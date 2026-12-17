@@ -84,7 +84,7 @@ public static class SqlScriptWriter
                     extra += $" AND c.max_length = {length}";
                 }
                 if (typeName == "decimal") extra += $" AND c.precision = {size.Groups[1].Value} AND c.scale = {size.Groups[2].Value}";
-                var identity = column.PropertyMappings.Any(p => p.Property.GetValueGenerationStrategy() == SqlServerValueGenerationStrategy.IdentityColumn);
+                var identity = column.PropertyMappings.Any(p => SqlServerPropertyExtensions.GetValueGenerationStrategy(p.Property) == SqlServerValueGenerationStrategy.IdentityColumn);
                 Require($"NOT EXISTS (SELECT 1 FROM sys.columns c WHERE c.object_id = {objectId} AND c.name = {Literal(column.Name)} AND TYPE_NAME(c.system_type_id) = {Literal(typeName)} AND c.is_nullable = {(column.IsNullable ? 1 : 0)} AND c.is_identity = {(identity ? 1 : 0)} AND c.is_computed = 0{extra})", $"Column definition mismatch: {table.Name}.{column.Name}.");
             }
             var key = table.PrimaryKey;

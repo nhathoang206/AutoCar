@@ -27,6 +27,8 @@ internal static class SeedData
     public static async Task Run(IServiceProvider services, IConfiguration config)
     {
         var db = services.GetRequiredService<AppDbContext>();
+        if (db.Database.IsNpgsql())
+            throw new CloudOperationException("Cloud never runs demo seed. Use --cloud-seed to create missing roles and the optional initial Admin.");
         var (admin, sales, customer) = await DevelopmentAdminDefaults.SeedAccounts(services, config, db);
         var cars = await SeedCatalog(db);
         await DemoBusinessData.Seed(db, cars[0], cars[1], admin, sales, customer);

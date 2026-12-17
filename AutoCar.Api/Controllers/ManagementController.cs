@@ -15,7 +15,7 @@ public class UsersController(AppDbContext db,UserManager<AppUser> users) : Contr
 {
     [HttpGet]public async Task<IActionResult> Get(string? search=null,int page=1)
     {
-        if(page<1)return BadRequest();var q=db.Users.AsNoTracking();if(search!=null)q=q.Where(x=>x.FullName.Contains(search)||x.Email!.Contains(search));
+        if(page<1)return BadRequest();var q=db.Users.AsNoTracking();if(search!=null){if(db.Database.IsNpgsql()){var pattern=SearchPattern.Contains(search);q=q.Where(x=>EF.Functions.ILike(x.FullName,pattern)||EF.Functions.ILike(x.Email!,pattern));}else q=q.Where(x=>x.FullName.Contains(search)||x.Email!.Contains(search));}
         var rows=await q.OrderBy(x=>x.Email).Skip((page-1)*20).Take(20).ToListAsync();var items=new List<object>();foreach(var u in rows)items.Add(new{u.Id,u.FullName,u.Email,u.PhoneNumber,u.Address,Locked=u.LockoutEnd>DateTimeOffset.UtcNow,Roles=await users.GetRolesAsync(u)});return Ok(new{items,total=await q.CountAsync(),page,pageSize=20});
     }
     [HttpGet("sales")]public async Task<IActionResult> Sales()=>Ok((await users.GetUsersInRoleAsync("Sales")).Select(x=>new{x.Id,x.FullName,x.Email}));
@@ -28,15 +28,36 @@ public class UsersController(AppDbContext db,UserManager<AppUser> users) : Contr
     }
 }
 [ApiController,Route("api/uploads"),Authorize(Roles="Admin")]
-public class UploadsController(IWebHostEnvironment env) : ControllerBase
+public class UploadsController(ImageStorage storage,AppDbContext db) : ControllerBase
 {
-    [HttpPost,RequestSizeLimit(5*1024*1024)]public async Task<IActionResult> Upload(IFormFile file)
+    [HttpPost,RequestSizeLimit(5*1024*1024)]
+    public async Task<IActionResult> Upload(IFormFile file,CancellationToken cancellationToken)
     {
-        if(file.Length is < 12 or > 4*1024*1024)throw new BusinessException(400,"Ảnh phải nhỏ hơn 4 MB.");
-        var ext=Path.GetExtension(file.FileName).ToLowerInvariant();if(!new[]{".jpg",".jpeg",".png",".webp"}.Contains(ext))throw new BusinessException(400,"Chỉ nhận JPG, PNG, WebP.");
-        var bytes=new byte[12];await using(var s=file.OpenReadStream())await s.ReadExactlyAsync(bytes);
-        bool valid=ext is ".jpg" or ".jpeg"?bytes[0]==255&&bytes[1]==216&&bytes[2]==255:ext==".png"?bytes.AsSpan(0,8).SequenceEqual(new byte[]{137,80,78,71,13,10,26,10}):System.Text.Encoding.ASCII.GetString(bytes,0,4)=="RIFF"&&System.Text.Encoding.ASCII.GetString(bytes,8,4)=="WEBP";
-        if(!valid)throw new BusinessException(400,"Nội dung ảnh không đúng định dạng.");var dir=Path.Combine(env.ContentRootPath,"wwwroot","uploads");Directory.CreateDirectory(dir);var name=Convert.ToHexString(RandomNumberGenerator.GetBytes(20))+(ext==".jpeg"?".jpg":ext);await using var target=System.IO.File.Create(Path.Combine(dir,name));await file.CopyToAsync(target);return Created("/uploads/"+name,new{url="/uploads/"+name});
+        var url=await storage.Save(file,cancellationToken);
+        return Created(url,new{url});
+    }
+
+    [HttpDelete("{name}")]
+    public async Task<IActionResult> Delete(string name,CancellationToken cancellationToken)
+    {
+        ImageStorage.ValidateName(name);
+        var url="/uploads/"+name;
+        if(await db.CarImages.AnyAsync(x=>x.Url==url,cancellationToken)||await db.Brands.AnyAsync(x=>x.LogoUrl==url,cancellationToken))
+            throw new BusinessException(409,"Ảnh đang được sử dụng. Hãy gỡ ảnh khỏi xe hoặc hãng trước khi xóa.");
+        await storage.Delete(name,cancellationToken);
+        return NoContent();
+    }
+}
+
+// Public read access is intentional. Upload/delete remain on the Admin-only controller above.
+[ApiController]
+public class StoredImagesController(ImageStorage storage) : ControllerBase
+{
+    [HttpGet("/uploads/{name}")]
+    public IActionResult Get(string name)
+    {
+        ImageStorage.ValidateName(name);
+        return storage.IsCloud?Redirect(storage.PublicUrl(name)):NotFound();
     }
 }
 [ApiController,Route("api/notifications"),Authorize]

@@ -7,6 +7,19 @@ using Microsoft.Extensions.DependencyInjection;
 namespace AutoCar.Tests;
 public static class Scaffolding
 {
+    public static void GeneratePostgres(string root)
+    {
+        using var db=new PostgresDesignFactory().CreateDbContext([]);
+        var services=new ServiceCollection();services.AddEntityFrameworkDesignTimeServices();services.AddDbContextDesignTimeServices(db);
+#pragma warning disable EF1001
+        new Npgsql.EntityFrameworkCore.PostgreSQL.Design.Internal.NpgsqlDesignTimeServices().ConfigureDesignTimeServices(services);
+#pragma warning restore EF1001
+        using var provider=services.BuildServiceProvider();
+        var scaffolder=provider.GetRequiredService<IMigrationsScaffolder>();
+        var migration=scaffolder.ScaffoldMigration("InitialPostgres","AutoCar.Api","Migrations.PostgreSQL");
+        scaffolder.Save(Path.Combine(root,"AutoCar.Api"),migration,Path.Combine(root,"AutoCar.Api","Migrations","PostgreSQL"));
+        Console.WriteLine("Generated PostgreSQL migration offline. No database connection was opened.");
+    }
     public static void Generate(string root)
     {
         using var db=new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlServer("Server=.;Database=AutoCarDB;Integrated Security=true;TrustServerCertificate=true").Options);

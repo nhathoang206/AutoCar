@@ -33,6 +33,8 @@ public static class DevelopmentAdminDefaults
     internal static async Task<(AppUser Admin, AppUser Sales, AppUser Customer)> SeedAccounts(
         IServiceProvider services, IConfiguration config, AppDbContext db)
     {
+        if (db.Database.IsNpgsql())
+            throw new CloudOperationException("Cloud demo account adoption is disabled. Existing password hashes must be preserved.");
         var roles = services.GetRequiredService<RoleManager<IdentityRole>>();
         var users = services.GetRequiredService<UserManager<AppUser>>();
         var adminName = Required(config, "Seed:Demo:AdminUserName").Trim();

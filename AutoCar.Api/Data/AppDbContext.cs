@@ -4,8 +4,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace AutoCar.Api.Data;
 
-public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
+public class AppDbContext : DbContext
 {
+    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
+    protected AppDbContext(DbContextOptions options) : base(options) { }
     public DbSet<AppUser> Users => Set<AppUser>();
     public DbSet<IdentityRole> Roles => Set<IdentityRole>();
     public DbSet<IdentityUserRole<string>> UserRoles => Set<IdentityUserRole<string>>();
@@ -54,16 +56,17 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         b.Entity<CarVariant>().HasIndex(x=>x.Code).IsUnique();
         b.Entity<CarVariant>().HasIndex(x=>new {x.IsVisible,x.Price});
         b.Entity<CarVariant>().HasIndex(x=>new {x.Year,x.BodyStyle});
-        b.Entity<CarVariant>().ToTable(t=>t.HasCheckConstraint("CK_Car_Price","[Price] >= 0"));
+        string Column(string name) => Database.IsNpgsql() ? $"\"{name}\"" : $"[{name}]";
+        b.Entity<CarVariant>().ToTable(t=>t.HasCheckConstraint("CK_Car_Price",$"{Column("Price")} >= 0"));
         b.Entity<CarInventory>().HasOne(x=>x.CarVariant).WithOne(x=>x.Inventory).HasForeignKey<CarInventory>(x=>x.CarVariantId);
-        b.Entity<CarInventory>().ToTable(t=> {t.HasCheckConstraint("CK_Inventory_Stock","[Stock] >= 0"); t.HasCheckConstraint("CK_Inventory_Sold","[Sold] >= 0");});
+        b.Entity<CarInventory>().ToTable(t=> {t.HasCheckConstraint("CK_Inventory_Stock",$"{Column("Stock")} >= 0"); t.HasCheckConstraint("CK_Inventory_Sold",$"{Column("Sold")} >= 0");});
         b.Entity<Favorite>().HasIndex(x=>new {x.UserId,x.CarVariantId}).IsUnique();
         b.Entity<Review>().HasIndex(x=>new {x.UserId,x.CarVariantId}).IsUnique();
-        b.Entity<Review>().ToTable(t=>t.HasCheckConstraint("CK_Review_Rating","[Rating] BETWEEN 1 AND 5"));
-        b.Entity<OrderItem>().ToTable(t=> {t.HasCheckConstraint("CK_OrderItem_Quantity","[Quantity] > 0"); t.HasCheckConstraint("CK_OrderItem_Price","[UnitPrice] >= 0");});
+        b.Entity<Review>().ToTable(t=>t.HasCheckConstraint("CK_Review_Rating",$"{Column("Rating")} BETWEEN 1 AND 5"));
+        b.Entity<OrderItem>().ToTable(t=> {t.HasCheckConstraint("CK_OrderItem_Quantity",$"{Column("Quantity")} > 0"); t.HasCheckConstraint("CK_OrderItem_Price",$"{Column("UnitPrice")} >= 0");});
         b.Entity<Payment>().Property(x=>x.Reference).HasMaxLength(200);
         b.Entity<Payment>().HasIndex(x=>x.Reference).IsUnique();
-        b.Entity<Payment>().ToTable(t=>t.HasCheckConstraint("CK_Payment_Amount","[Amount] > 0"));
+        b.Entity<Payment>().ToTable(t=>t.HasCheckConstraint("CK_Payment_Amount",$"{Column("Amount")} > 0"));
         b.Entity<RefreshSession>().Property(x=>x.TokenHash).HasMaxLength(64);
         b.Entity<RefreshSession>().HasIndex(x=>x.TokenHash).IsUnique();
         b.Entity<Order>().HasIndex(x=>new {x.Status,x.CreatedAt});

@@ -16,7 +16,7 @@ public class OrdersController(AppDbContext db,OrderService service) : Controller
     {
         if(page<1||page>100000||pageSize<1||pageSize>100)return BadRequest();
         var q=Accessible;
-        if(!string.IsNullOrWhiteSpace(search))q=q.Where(x=>x.User.FullName.Contains(search)||x.Status.Contains(search)||x.Items.Any(i=>i.CarVariant.CarModel.Name.Contains(search)));
+        if(!string.IsNullOrWhiteSpace(search)){if(db.Database.IsNpgsql()){var pattern=SearchPattern.Contains(search);q=q.Where(x=>EF.Functions.ILike(x.User.FullName,pattern)||EF.Functions.ILike(x.Status,pattern)||x.Items.Any(i=>EF.Functions.ILike(i.CarVariant.CarModel.Name,pattern)));}else q=q.Where(x=>x.User.FullName.Contains(search)||x.Status.Contains(search)||x.Items.Any(i=>i.CarVariant.CarModel.Name.Contains(search)));}
         if(!string.IsNullOrWhiteSpace(status))q=q.Where(x=>x.Status==status);
         var items=await q.OrderByDescending(x=>x.Id).Skip((page-1)*pageSize).Take(pageSize).Select(x=>new{x.Id,x.Status,x.PaymentStatus,x.Total,x.CreatedAt,x.AssignedSalesId,Customer=x.User.FullName,Items=x.Items.Select(i=>new{i.CarVariantId,Name=i.CarVariant.CarModel.Brand.Name+" "+i.CarVariant.CarModel.Name+" "+i.CarVariant.Name,i.Quantity,i.UnitPrice})}).ToListAsync();
         return Ok(new{items,total=await q.CountAsync(),page,pageSize});

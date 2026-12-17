@@ -11,7 +11,15 @@ using System.ComponentModel.DataAnnotations;
 using AutoCar.Shared.Contracts;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
+if(args.Contains("--scaffold-postgres")){Scaffolding.GeneratePostgres(Directory.GetCurrentDirectory());return;}
 if(args.Contains("--scaffold")){Scaffolding.Generate(Directory.GetCurrentDirectory());return;}
+if(args.Contains("--postgres-script"))
+{
+    using var db=new PostgresDesignFactory().CreateDbContext([]);
+    Directory.CreateDirectory("database/scripts");
+    File.WriteAllText("database/scripts/AutoCar.Supabase.sql",db.GetService<IMigrator>().GenerateScript(options:MigrationsSqlGenerationOptions.Idempotent));
+    Console.WriteLine("Generated review-only PostgreSQL SQL script offline. No connection was opened.");return;
+}
 if(args.Contains("--script"))
 {
     using var db=new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlServer("Server=.;Database=AutoCarDB;Integrated Security=true").Options);
@@ -33,6 +41,7 @@ if(args.Contains("--database"))
         throw new InvalidOperationException("--database is a Development-only demo command.");
 
     builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true).AddEnvironmentVariables();
+    if(DatabaseConfiguration.IsPostgres(builder.Configuration))throw new InvalidOperationException("--database cannot seed Cloud. Use explicit --cloud-* maintenance commands.");
     builder.Services.AddDbContext<AppDbContext>(o => o.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
     builder.Services.AddIdentityCore<AppUser>(o => { o.Password.RequiredLength = 10; o.User.RequireUniqueEmail = true; })
         .AddRoles<IdentityRole>().AddUserStore<UserStore>().AddRoleStore<RoleStore>();
