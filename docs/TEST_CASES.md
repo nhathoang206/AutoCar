@@ -1,5 +1,14 @@
 # Kiểm thử AutoCar
 
+## Mở rộng mirror đơn hàng ngày 19/12/2026
+
+- Build API/test và công cụ đối chiếu đạt 0 lỗi, 0 cảnh báo. xUnit đạt **50/52** khi bật SQL Server LocalDB riêng; 2 bài PostgreSQL cục bộ được bỏ qua vì chưa cấu hình server kiểm thử.
+- Kiểm thử SQL Server xác nhận thêm/cập nhật đơn Pending → Completed/Paid, chi tiết xe và giá lúc đặt, lịch sử Unicode và thời điểm, khoản thanh toán, giữ nguyên ID, SQL Server tự sinh RowVersion, chạy lặp lại không thêm trùng. Lỗi ở bảng thanh toán cuối chu kỳ rollback cả sửa tên người dùng, đơn và lịch sử.
+- Snapshot chỉ chọn ID/tên các tài khoản được đơn/lịch sử/thanh toán tham chiếu. Kiểm thử chứng minh tài khoản cũ giữ username, email, password hash, security/concurrency stamp và quyền; hồ sơ tham chiếu mới không chép credentials hoặc quyền. Tài khoản riêng ở SQL Server được giữ.
+- Đối chiếu thực tế Supabase → SQL Server bằng đúng kết nối mirror local: từ 7 lên **11 đơn**, đủ **11 chi tiết đơn, 33 dòng lịch sử, 5 khoản thanh toán, 5 tên người dùng liên quan**. Đã so sánh mọi giá trị scalar của bốn bảng đơn (trừ RowVersion) và ID/tên với snapshot nguồn. Chu kỳ cập nhật 51 dòng ở đích, không ghi vào Supabase.
+- Đơn **11** đã xuất hiện trong SQL Server với **4 dòng lịch sử, 1 khoản thanh toán**, trạng thái nguồn tại thời điểm đối chiếu là **Confirmed / Paid**, chưa có `CompletedAt`. Không tự chuyển trạng thái đơn.
+- API đang chạy trước khi thay mã cần được khởi động lại để chu kỳ nền tiếp tục chép cả đơn hàng. Endpoint trạng thái thêm `orders`, `orderHistories`, `payments`; xem [hướng dẫn SSMS](SQL_SERVER_MIRROR.md#xem-đơn-và-lịch-sử-xử-lý-trong-ssms).
+
 ## Kết quả bổ sung ngày 19/12/2026: mirror SQL Server và upload Admin
 
 - Build toàn solution đạt 0 lỗi, 0 cảnh báo.

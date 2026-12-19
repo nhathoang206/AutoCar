@@ -43,22 +43,44 @@ public sealed record CatalogMirrorSnapshot(
     IReadOnlyList<Brand> Brands, IReadOnlyList<CarModel> Models, IReadOnlyList<CarVariant> Cars,
     IReadOnlyList<CarInventory> Inventories, IReadOnlyList<CarImage> Images)
 {
+    public IReadOnlyList<AppUser> Users { get; init; } = [];
+    public IReadOnlyList<Order> Orders { get; init; } = [];
+    public IReadOnlyList<OrderItem> OrderItems { get; init; } = [];
+    public IReadOnlyList<OrderHistory> OrderHistories { get; init; } = [];
+    public IReadOnlyList<Payment> Payments { get; init; } = [];
+
     public static async Task<CatalogMirrorSnapshot> Capture(AppDbContext source, CancellationToken token)
     {
-        // All five tables describe the same committed source snapshot. The source is read-only.
+        // Catalog and order history describe one committed snapshot. The source is read-only.
         await using var transaction = await source.Database.BeginTransactionAsync(IsolationLevel.RepeatableRead, token);
+        var orders = await source.Orders.AsNoTracking().ToListAsync(token);
+        var histories = await source.OrderHistories.AsNoTracking().ToListAsync(token);
+        var payments = await source.Payments.AsNoTracking().ToListAsync(token);
+        var userIds = orders.Select(x => x.UserId)
+            .Concat(orders.Where(x => x.AssignedSalesId != null).Select(x => x.AssignedSalesId!))
+            .Concat(histories.Select(x => x.ActorId))
+            .Concat(payments.Select(x => x.ConfirmedById)).Distinct().ToArray();
         var snapshot = new CatalogMirrorSnapshot(
             await source.Brands.AsNoTracking().ToListAsync(token),
             await source.CarModels.AsNoTracking().ToListAsync(token),
             await source.CarVariants.AsNoTracking().ToListAsync(token),
             await source.CarInventories.AsNoTracking().ToListAsync(token),
-            await source.CarImages.AsNoTracking().ToListAsync(token));
+            await source.CarImages.AsNoTracking().ToListAsync(token))
+        {
+            Orders = orders,
+            OrderItems = await source.OrderItems.AsNoTracking().ToListAsync(token),
+            OrderHistories = histories,
+            Payments = payments,
+            // Only IDs and names are needed for the foreign keys and SSMS reports.
+            Users = await source.Users.AsNoTracking().Where(x => userIds.Contains(x.Id))
+                .Select(x => new AppUser { Id = x.Id, FullName = x.FullName, SecurityStamp = null }).ToListAsync(token)
+        };
         await transaction.CommitAsync(token);
         return snapshot;
     }
 }
 
-public sealed record CatalogMirrorResult(int Cars, int ChangedRows);
+public sealed record CatalogMirrorResult(int Cars, int ChangedRows, int Orders = 0, int OrderHistories = 0, int Payments = 0);
 
 public static class SqlServerCatalogMirror
 {
@@ -94,22 +116,32 @@ public static class SqlServerCatalogMirror
         var oldImages = await target.CarImages.ToListAsync(token);
         target.CarImages.RemoveRange(oldImages.Where(x => cloudCars.Contains(x.CarVariantId) && !cloudImages.Contains(x.Id)));
         changed += await Merge(target, snapshot.Images, token);
+
+        // Re-project even caller-provided snapshots so credentials are never copied.
+        var users = snapshot.Users.Select(x => new AppUser { Id = x.Id, FullName = x.FullName, SecurityStamp = null }).ToArray();
+        changed += await Merge(target, users, token, [nameof(AppUser.FullName)]);
+        changed += await Merge(target, snapshot.Orders, token);
+        changed += await Merge(target, snapshot.OrderItems, token);
+        changed += await Merge(target, snapshot.OrderHistories, token);
+        changed += await Merge(target, snapshot.Payments, token);
         await transaction.CommitAsync(token);
-        return new(snapshot.Cars.Count, changed);
+        return new(snapshot.Cars.Count, changed, snapshot.Orders.Count, snapshot.OrderHistories.Count, snapshot.Payments.Count);
     }
 
-    private static async Task<int> Merge<T>(AppDbContext target, IReadOnlyList<T> source, CancellationToken token)
-        where T : Entity
+    private static async Task<int> Merge<T>(AppDbContext target, IReadOnlyList<T> source, CancellationToken token,
+        string[]? updateProperties = null) where T : class
     {
         var metadata = target.Model.FindEntityType(typeof(T))!;
         // SQL Server generates its own rowversion. Never copy PostgreSQL's concurrency tokens.
         var properties = metadata.GetProperties().Where(p => p.Name != "RowVersion").ToArray();
-        var existing = await target.Set<T>().ToDictionaryAsync(x => x.Id, token);
+        var key = metadata.FindPrimaryKey()!.Properties.Single();
+        object Key(T row) => key.PropertyInfo!.GetValue(row)!;
+        var existing = (await target.Set<T>().ToListAsync(token)).ToDictionary(Key);
         var insert = new List<T>();
         foreach (var row in source)
         {
-            if (!existing.TryGetValue(row.Id, out var current)) { insert.Add(row); continue; }
-            foreach (var property in properties.Where(p => !p.IsPrimaryKey()))
+            if (!existing.TryGetValue(Key(row), out var current)) { insert.Add(row); continue; }
+            foreach (var property in properties.Where(p => !p.IsPrimaryKey() && (updateProperties == null || updateProperties.Contains(p.Name))))
                 target.Entry(current).Property(property.Name).CurrentValue = property.PropertyInfo!.GetValue(row);
         }
         var changed = await target.SaveChangesAsync(token);
@@ -138,14 +170,15 @@ public static class SqlServerCatalogMirror
 }
 
 public sealed record CatalogMirrorState(bool Enabled, string State, DateTimeOffset? LastSuccess = null,
-    int? Cars = null, string? ErrorCode = null);
+    int? Cars = null, string? ErrorCode = null, int? Orders = null, int? OrderHistories = null, int? Payments = null);
 
 public sealed class CatalogMirrorStatus(CatalogMirrorSettings settings)
 {
     private CatalogMirrorState state = new(settings.Enabled, settings.Enabled ? "waiting" : "disabled");
     public CatalogMirrorState Current => Volatile.Read(ref state);
     public void Success(CatalogMirrorResult result) =>
-        Volatile.Write(ref state, new(true, "synced", DateTimeOffset.UtcNow, result.Cars));
+        Volatile.Write(ref state, new(true, "synced", DateTimeOffset.UtcNow, result.Cars,
+            Orders: result.Orders, OrderHistories: result.OrderHistories, Payments: result.Payments));
     public void Error(string code) => Volatile.Write(ref state, Current with { State = "retrying", ErrorCode = code });
 }
 
@@ -172,7 +205,8 @@ public sealed class CatalogMirrorWorker(IServiceScopeFactory scopes, CatalogMirr
                 {
                     status.Success(result);
                     if (result.ChangedRows > 0)
-                        logger.LogInformation("SQL Server catalog mirror updated {Rows} rows; {Cars} source cars.", result.ChangedRows, result.Cars);
+                        logger.LogInformation("SQL Server mirror updated {Rows} rows; {Cars} cars, {Orders} orders, {Histories} history entries, {Payments} payments.",
+                            result.ChangedRows, result.Cars, result.Orders, result.OrderHistories, result.Payments);
                 }
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { return; }

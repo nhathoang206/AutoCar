@@ -1,6 +1,6 @@
 # Đăng nhập, thêm xe bằng REST API và kiểm tra trên máy khác
 
-Muốn xe mới trên Cloud cũng xuất hiện trong SQL Server/SSMS, làm theo [hướng dẫn SQL Server mirror](SQL_SERVER_MIRROR.md). API dùng PostgreSQL không tự cập nhật SQL Server nếu chưa bật tính năng này. Bản sao danh mục cập nhật định kỳ, không đồng bộ tài khoản hoặc đơn hàng.
+Muốn xe và đơn mới trên Cloud cũng xuất hiện trong SQL Server/SSMS, làm theo [hướng dẫn SQL Server mirror](SQL_SERVER_MIRROR.md). API dùng PostgreSQL không tự cập nhật SQL Server nếu chưa bật tính năng này. Bản sao cập nhật danh mục, đơn, chi tiết đơn, lịch sử, thanh toán và ID/tên người dùng liên quan; không đồng bộ mật khẩu, quyền hoặc phiên đăng nhập.
 
 ## Kết quả đã kiểm tra ngày 19/12/2026
 

@@ -826,9 +826,9 @@ Nếu chạy lại bộ hướng dẫn với cùng A, mật khẩu hiện tại 
 
 ## 14. API mirror và đối chiếu Web, Supabase, SQL Server
 
-### `GET /api/catalog-mirror/status` (Admin xem trạng thái đồng bộ danh mục sang SQL Server)
+### `GET /api/catalog-mirror/status` (Admin xem trạng thái đồng bộ danh mục và đơn sang SQL Server)
 
-Authorize Admin, không có body. Kỳ vọng **200**, có `enabled`, `state`, `lastSuccess`, `cars`, `errorCode`.
+Authorize Admin, không có body. Kỳ vọng **200**, có `enabled`, `state`, `lastSuccess`, `cars`, `orders`, `orderHistories`, `payments`, `errorCode`.
 
 - Nếu máy đã bật mirror và SQL Server kết nối được: chờ khoảng 15 giây, mong đợi `state=synced`, `lastSuccess` gần thời điểm hiện tại.
 - Nếu chưa bật: `enabled=false`, `state=disabled` là trạng thái cấu hình, không phải lỗi CRUD Supabase.
@@ -856,7 +856,7 @@ LEFT JOIN dbo.CarInventories AS i ON i.CarVariantId = c.Id
 WHERE c.Code = N'SWAGGER-FULL-20261219A-01';
 ```
 
-Đối chiếu cùng ID, mã, tên, giá, hiển thị và stock mới nhất. Mirror chỉ chép danh mục (hãng, dòng, xe, tồn kho, ảnh), không chép các tài khoản, đơn, thanh toán, đánh giá, thông báo mới trong đợt QA sang SQL Server.
+Đối chiếu cùng ID, mã, tên, giá, hiển thị và stock mới nhất. Mirror cũng chép `Orders`, `OrderItems`, `OrderHistories`, `Payments` và ID/tên người dùng liên quan. Chạy `SELECT * FROM dbo.OrderHistories WHERE OrderId = <ID_DON_QA>` trong SSMS sau một chu kỳ `synced` để xem lịch sử. Mật khẩu, quyền, phiên đăng nhập, đánh giá và thông báo không được đồng bộ; xem [các câu SQL xem đơn và thanh toán](SQL_SERVER_MIRROR.md#xem-đơn-và-lịch-sử-xử-lý-trong-ssms).
 
 ## 15. Kiểm thử lỗi có chủ đích và dọn dữ liệu QA
 

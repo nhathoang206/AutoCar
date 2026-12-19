@@ -75,6 +75,136 @@ public class CatalogMirrorTests
         await worker.StopAsync(timeout.Token);
     }
 
+    [Fact]
+    public void StatusIncludesOrderHistoryAndPaymentCounts()
+    {
+        var status = new CatalogMirrorStatus(new CatalogMirrorSettings { Enabled = true });
+        status.Success(new CatalogMirrorResult(80, 12, Orders: 11, OrderHistories: 29, Payments: 4));
+        Assert.Equal("synced", status.Current.State);
+        Assert.Equal(11, status.Current.Orders);
+        Assert.Equal(29, status.Current.OrderHistories);
+        Assert.Equal(4, status.Current.Payments);
+        Assert.Null(status.Current.ErrorCode);
+    }
+
+    [LocalMirrorSqlServerFact]
+    public async Task OrdersMirrorWithNamesPaymentsHistoryAndAtomicRollbackWithoutCopyingCredentials()
+    {
+        var admin = new SqlConnectionStringBuilder(Environment.GetEnvironmentVariable("AUTOCAR_SQLSERVER_MIRROR_TEST"));
+        Assert.Equal("master", admin.InitialCatalog, ignoreCase: true);
+        Assert.Contains(admin.DataSource.ToLowerInvariant(), new[] { ".", "localhost", Environment.MachineName.ToLowerInvariant(), "(localdb)\\mssqllocaldb" });
+        var database = "autocar_mirror_test_" + Guid.NewGuid().ToString("N");
+        var connection = new SqlConnectionStringBuilder(admin.ConnectionString) { InitialCatalog = database };
+        AppDbContext Open() => new(new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(connection.ConnectionString).Options);
+        try
+        {
+            await using (var setup = Open())
+            {
+                await setup.Database.MigrateAsync();
+                setup.Users.Add(new AppUser
+                {
+                    Id = "existing-sales", UserName = "local-sales", NormalizedUserName = "LOCAL-SALES", Email = "local@example.test",
+                    FullName = "Old name", PasswordHash = "target-password", SecurityStamp = "target-security", ConcurrencyStamp = "target-concurrency"
+                });
+                setup.Users.Add(new AppUser { Id = "local-only", FullName = "Keep unrelated account" });
+                setup.Roles.Add(new Microsoft.AspNetCore.Identity.IdentityRole { Id = "local-role", Name = "Sales", NormalizedName = "SALES" });
+                setup.UserRoles.Add(new Microsoft.AspNetCore.Identity.IdentityUserRole<string> { UserId = "existing-sales", RoleId = "local-role" });
+                await setup.SaveChangesAsync();
+            }
+            await using (var target = Open())
+            {
+                var result = await SqlServerCatalogMirror.Synchronize(target, _ => Task.FromResult(OrderSnapshot()));
+                Assert.Equal(1, result!.Orders);
+                Assert.Equal(1, result.OrderHistories);
+                Assert.Equal(0, result.Payments);
+            }
+            await using (var target = Open())
+            {
+                Assert.Equal("Pending", (await target.Orders.SingleAsync()).Status);
+                Assert.Equal(601, (await target.OrderItems.SingleAsync()).Id);
+                var result = await SqlServerCatalogMirror.Synchronize(target, _ => Task.FromResult(OrderSnapshot()));
+                Assert.Equal(0, result!.ChangedRows);
+            }
+
+            var completed = OrderSnapshot(completed: true);
+            await using (var target = Open())
+                await SqlServerCatalogMirror.Synchronize(target, _ => Task.FromResult(completed));
+            await using (var verify = Open())
+            {
+                var order = await verify.Orders.SingleAsync();
+                Assert.Equal(501, order.Id);
+                Assert.Equal("Completed", order.Status);
+                Assert.Equal("Paid", order.PaymentStatus);
+                Assert.Equal(completed.Orders[0].CompletedAt, order.CompletedAt);
+                Assert.Equal(8, order.RowVersion.Length);
+                Assert.Equal(99, (await verify.OrderItems.SingleAsync()).CarVariantId);
+                Assert.Equal(600000000.12m, (await verify.OrderItems.SingleAsync()).UnitPrice);
+                Assert.Equal(3, await verify.OrderHistories.CountAsync());
+                Assert.Equal("actor-new", (await verify.OrderHistories.SingleAsync(x => x.Id == 703)).ActorId);
+                var payment = await verify.Payments.SingleAsync();
+                Assert.Equal(801, payment.Id);
+                Assert.Equal(600000000.12m, payment.Amount);
+                Assert.Equal("existing-sales", payment.ConfirmedById);
+                var existing = await verify.Users.SingleAsync(x => x.Id == "existing-sales");
+                Assert.Equal("Nhân viên phụ trách", existing.FullName);
+                Assert.Equal("local-sales", existing.UserName);
+                Assert.Equal("local@example.test", existing.Email);
+                Assert.Equal("target-password", existing.PasswordHash);
+                Assert.Equal("target-security", existing.SecurityStamp);
+                Assert.Equal("target-concurrency", existing.ConcurrencyStamp);
+                Assert.Single(await verify.UserRoles.ToListAsync());
+                var customer = await verify.Users.SingleAsync(x => x.Id == "customer-new");
+                Assert.Equal("Khách mua xe", customer.FullName);
+                Assert.Null(customer.PasswordHash);
+                Assert.Null(customer.SecurityStamp);
+                Assert.Null(customer.UserName);
+                Assert.Null(customer.Email);
+                Assert.Equal("Keep unrelated account", (await verify.Users.SingleAsync(x => x.Id == "local-only")).FullName);
+            }
+            await using (var target = Open())
+            {
+                var result = await SqlServerCatalogMirror.Synchronize(target, _ => Task.FromResult(OrderSnapshot(completed: true)));
+                Assert.Equal(0, result!.ChangedRows);
+            }
+
+            // The normal snapshot path selects referenced names only, even when the source has credentials.
+            await using (var source = Open())
+            {
+                var captured = await CatalogMirrorSnapshot.Capture(source, default);
+                Assert.Equal(3, captured.Users.Count);
+                Assert.DoesNotContain(captured.Users, x => x.Id == "local-only");
+                Assert.All(captured.Users, x => { Assert.Null(x.PasswordHash); Assert.Null(x.SecurityStamp); Assert.Null(x.UserName); });
+                Assert.Single(captured.Orders);
+                Assert.Equal(3, captured.OrderHistories.Count);
+                Assert.Single(captured.Payments);
+            }
+
+            // Fail at the last table, after the order/profile/history writes, to verify full rollback.
+            var invalid = OrderSnapshot(completed: true);
+            invalid.Users[0].FullName = "Must roll back";
+            invalid.Orders[0].Note = "Must roll back";
+            invalid.OrderHistories[2].Note = "Must roll back";
+            invalid.Payments[0].Id = 802;
+            invalid.Payments[0].Reference = "INVALID-PAYMENT";
+            invalid.Payments[0].Amount = -1;
+            await using (var target = Open())
+                await Assert.ThrowsAsync<SqlException>(() => SqlServerCatalogMirror.Synchronize(target, _ => Task.FromResult(invalid)));
+            await using (var verify = Open())
+            {
+                Assert.Equal("Khách mua xe", (await verify.Users.SingleAsync(x => x.Id == "customer-new")).FullName);
+                Assert.Null((await verify.Orders.SingleAsync()).Note);
+                Assert.NotEqual("Must roll back", (await verify.OrderHistories.SingleAsync(x => x.Id == 703)).Note);
+                Assert.Equal(801, (await verify.Payments.SingleAsync()).Id);
+            }
+        }
+        finally
+        {
+            Assert.Matches("^autocar_mirror_test_[a-f0-9]{32}$", database);
+            await using var cleanup = Open();
+            await cleanup.Database.EnsureDeletedAsync();
+        }
+    }
+
     [LocalMirrorSqlServerFact]
     public async Task SqlServerMirrorPreservesIdsRetriesAtomicallyAndSerializesWorkers()
     {
@@ -173,6 +303,29 @@ public class CatalogMirrorTests
             await using var cleanup = Open();
             await cleanup.Database.EnsureDeletedAsync();
         }
+    }
+
+    private static CatalogMirrorSnapshot OrderSnapshot(bool completed = false)
+    {
+        var at = new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero);
+        return Snapshot() with
+        {
+            Users = [
+                new AppUser { Id = "customer-new", FullName = "Khách mua xe", UserName = "source-customer", PasswordHash = "source-password", SecurityStamp = "source-security", Email = "source@example.test" },
+                new AppUser { Id = "existing-sales", FullName = "Nhân viên phụ trách", PasswordHash = "do-not-overwrite", SecurityStamp = "do-not-overwrite" },
+                new AppUser { Id = "actor-new", FullName = "Người hoàn tất đơn" }
+            ],
+            Orders = [new Order { Id = 501, UserId = "customer-new", AssignedSalesId = "existing-sales", Total = 600000000.12m,
+                Status = completed ? "Completed" : "Pending", PaymentStatus = completed ? "Paid" : "Unpaid",
+                CreatedAt = at, CompletedAt = completed ? at.AddHours(2) : null, RowVersion = new byte[16] }],
+            OrderItems = [new OrderItem { Id = 601, OrderId = 501, CarVariantId = 99, Quantity = 1, UnitPrice = 600000000.12m }],
+            OrderHistories = completed ? [
+                new OrderHistory { Id = 701, OrderId = 501, ActorId = "customer-new", Status = "Pending", At = at },
+                new OrderHistory { Id = 702, OrderId = 501, ActorId = "existing-sales", Status = "Confirmed", At = at.AddHours(1) },
+                new OrderHistory { Id = 703, OrderId = 501, ActorId = "actor-new", Status = "Completed", Note = "Đã hoàn tất", At = at.AddHours(2) }
+            ] : [new OrderHistory { Id = 701, OrderId = 501, ActorId = "customer-new", Status = "Pending", At = at }],
+            Payments = completed ? [new Payment { Id = 801, OrderId = 501, Amount = 600000000.12m, Reference = "MIRROR-ORDER-PAYMENT", ConfirmedById = "existing-sales", At = at.AddHours(1) }] : []
+        };
     }
 
     private static CatalogMirrorSnapshot Snapshot() => new(

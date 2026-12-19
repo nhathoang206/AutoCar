@@ -4,7 +4,7 @@ Mới bắt đầu kiểm thử API: [hướng dẫn đầy đủ 65 thao tác S
 
 Hướng dẫn thao tác: [đăng nhập, thêm xe bằng REST API và kiểm tra Supabase trên máy khác](docs/SUPABASE_DEMO.md). Dữ liệu cũ đã được đối chiếu trên Supabase ngày 19/12/2026; xe mẫu đồng bộ có mã `SUPABASE-DEMO-01`, ID `81`.
 
-Để xe thêm/sửa trên Web hoặc API tự xuất hiện trong SQL Server và xem bằng SSMS, xem [hướng dẫn bật đồng bộ danh mục một chiều từ Supabase](docs/SQL_SERVER_MIRROR.md). Tính năng mặc định tắt, khi bật sẽ đối chiếu khoảng 15 giây/lần; Supabase tiếp tục là dữ liệu chính.
+Để xe, đơn hàng, lịch sử xử lý và thanh toán trên Web/API tự xuất hiện trong SQL Server và xem bằng SSMS, xem [hướng dẫn bật đồng bộ một chiều từ Supabase](docs/SQL_SERVER_MIRROR.md). Tính năng mặc định tắt, khi bật sẽ đối chiếu khoảng 15 giây/lần; Supabase tiếp tục là dữ liệu chính.
 
 Để các máy dùng chung dữ liệu và ảnh qua Internet, xem [hướng dẫn Supabase Cloud](SUPABASE_SETUP.md). Nhánh `master` hỗ trợ PostgreSQL qua Session pooler, Supabase Storage và chế độ SQL Server dự phòng. Mỗi máy cần cấu hình bí mật riêng trong file local hoặc User Secrets; Git không chứa mật khẩu và khóa Cloud. Cloud không tự chạy migration hoặc seed khi thành viên mở Visual Studio. Hướng dẫn SQL Server cục bộ hiện có tiếp tục ở bên dưới.
 
