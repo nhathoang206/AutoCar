@@ -160,9 +160,9 @@ public sealed class ImageStorage(IWebHostEnvironment environment, IConfiguration
         if (IsCloud) await cloud.Upload(name, content, type.Mime, cancellationToken);
         else
         {
-            var directory = Path.Combine(environment.ContentRootPath, "wwwroot", "uploads");
-            Directory.CreateDirectory(directory);
-            await using var target = File.Create(Path.Combine(directory, name));
+            var path = LocalPath(name);
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            await using var target = File.Create(path);
             await content.CopyToAsync(target, cancellationToken);
         }
         // Stable logical path preserves all existing DTOs, views, CSS and Web media proxy routes.
@@ -170,10 +170,15 @@ public sealed class ImageStorage(IWebHostEnvironment environment, IConfiguration
     }
 
     public string PublicUrl(string name) => settings.PublicUrl(name);
+    public string LocalPath(string name)
+    {
+        ValidateName(name);
+        return Path.Combine(environment.ContentRootPath, "wwwroot", "uploads", name);
+    }
     public async Task Delete(string name, CancellationToken cancellationToken)
     {
         ValidateName(name);
         if (IsCloud) await cloud.Delete(name, cancellationToken);
-        else File.Delete(Path.Combine(environment.ContentRootPath, "wwwroot", "uploads", name));
+        else File.Delete(LocalPath(name));
     }
 }

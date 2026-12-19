@@ -1,5 +1,14 @@
 # Kiểm thử AutoCar
 
+## Kiểm thử lại toàn dự án ngày 19/12/2026
+
+Kết quả mới nhất: [báo cáo toàn dự án, Supabase và SQL Server](FULL_QA_20261219.md), [JSON kết quả](FULL_QA_20261219.json).
+
+- Build 5 project đạt 0 lỗi/cảnh báo; **58/58 xUnit** chạy cả PostgreSQL và SQL Server, không bỏ qua; console API **23/23**, Web **14/14**, JavaScript **8/8**, smoke **14/14**.
+- **177/177 kiểm tra HTTP**, bao phủ **66/66 thao tác Swagger**, gồm các luồng đơn/tồn/thanh toán/thông báo và ảnh. Đã sửa lỗi local upload 201 rồi GET 404 và kiểm tra byte ảnh qua API/MVC.
+- Supabase: 21 bảng, 0 dữ liệu mồ côi, 21 RLS, 4 trigger phiên bản, 0 migration chờ. Đối chiếu 9 bảng nghiệp vụ mirror và ID/tên người dùng với SQL Server không thiếu/khác bản ghi nguồn. 42 đường dẫn ảnh đạt; upload/download/delete ảnh QA trên Storage thật đạt và đã dọn file mới.
+- Những phần chưa xác nhận trên môi trường chính: API/Web đang chạy bản cũ; Ollama chưa chạy; Sales thật không khớp mật khẩu demo cấu hình; kiểm tra trực quan Cốc Cốc bị công cụ chặn. Các giới hạn và bản ghi SQL Server chỉ có ở đích được ghi rõ trong báo cáo, không coi là toàn bộ môi trường đã sẵn sàng.
+
 ## Thông báo đặt/giao đơn cho Admin và Sales ngày 19/12/2026
 
 - Build API, Web và hai project test đạt 0 lỗi, 0 cảnh báo. xUnit đạt **51 bài**, 2 bài PostgreSQL cục bộ bỏ qua. Bộ Web console đạt **14/14**. `node --test scripts/Test-StaffNotifications.cjs` đạt **8/8**.

@@ -1,0 +1,549 @@
+{
+  "checkedAtUtc": "2026-12-19T12:18:40.587Z",
+  "build": {
+    "solution": "AutoCar.sln",
+    "projects": 5,
+    "errors": 0,
+    "warnings": 0
+  },
+  "automated": {
+    "xunit": {
+      "passed": 58,
+      "failed": 0,
+      "skipped": 0
+    },
+    "apiConsole": {
+      "passed": 23
+    },
+    "webConsole": {
+      "passed": 14
+    },
+    "javascript": {
+      "passed": 8
+    },
+    "smoke": {
+      "passed": 14
+    },
+    "http": {
+      "passed": 177,
+      "total": 177,
+      "coveredOperations": 66,
+      "operations": 66
+    }
+  },
+  "supabase": {
+    "tables": 21,
+    "counts": {
+      "AspNetUsers": 9,
+      "AuditLogs": 27,
+      "Brands": 15,
+      "CarImages": 81,
+      "CarInventories": 83,
+      "CarModels": 39,
+      "CarVariants": 83,
+      "Contacts": 0,
+      "Favorites": 2,
+      "Notifications": 16,
+      "Orders": 11,
+      "OrderHistories": 33,
+      "OrderItems": 11,
+      "Payments": 5,
+      "Promotions": 1,
+      "QuoteRequests": 1,
+      "RefreshSessions": 82,
+      "Reviews": 1,
+      "TestDriveBookings": 2,
+      "AspNetRoles": 3,
+      "AspNetUserRoles": 9
+    },
+    "orphanRows": 0,
+    "pendingMigrations": 0,
+    "rlsTables": 21,
+    "unvalidatedConstraints": 0,
+    "versionTriggers": 4,
+    "images": {
+      "uniquePaths": 42,
+      "passed": 42,
+      "storedSupabaseObjects": 3
+    },
+    "storageCrud": {
+      "checkedAtUtc": "2026-12-19T12:14:59.5797212+00:00",
+      "uploadStatus": 201,
+      "existed": true,
+      "apiMatches": true,
+      "webMatches": true,
+      "deleteStatus": 204,
+      "existsAfterDelete": false,
+      "passed": true
+    }
+  },
+  "sqlServer": {
+    "pendingMigrations": 0,
+    "comparisons": [
+      {
+        "table": "Brands",
+        "source": 15,
+        "matched": 15,
+        "missing": 0,
+        "different": 0,
+        "destinationOnly": 0,
+        "differentColumns": {}
+      },
+      {
+        "table": "CarModels",
+        "source": 39,
+        "matched": 39,
+        "missing": 0,
+        "different": 0,
+        "destinationOnly": 0,
+        "differentColumns": {}
+      },
+      {
+        "table": "CarVariants",
+        "source": 83,
+        "matched": 83,
+        "missing": 0,
+        "different": 0,
+        "destinationOnly": 3,
+        "differentColumns": {}
+      },
+      {
+        "table": "CarInventories",
+        "source": 83,
+        "matched": 83,
+        "missing": 0,
+        "different": 0,
+        "destinationOnly": 3,
+        "differentColumns": {}
+      },
+      {
+        "table": "CarImages",
+        "source": 81,
+        "matched": 81,
+        "missing": 0,
+        "different": 0,
+        "destinationOnly": 1,
+        "differentColumns": {}
+      },
+      {
+        "table": "Orders",
+        "source": 11,
+        "matched": 11,
+        "missing": 0,
+        "different": 0,
+        "destinationOnly": 0,
+        "differentColumns": {}
+      },
+      {
+        "table": "OrderItems",
+        "source": 11,
+        "matched": 11,
+        "missing": 0,
+        "different": 0,
+        "destinationOnly": 0,
+        "differentColumns": {}
+      },
+      {
+        "table": "OrderHistories",
+        "source": 33,
+        "matched": 33,
+        "missing": 0,
+        "different": 0,
+        "destinationOnly": 0,
+        "differentColumns": {}
+      },
+      {
+        "table": "Payments",
+        "source": 5,
+        "matched": 5,
+        "missing": 0,
+        "different": 0,
+        "destinationOnly": 0,
+        "differentColumns": {}
+      },
+      {
+        "table": "AspNetUsers",
+        "source": 5,
+        "matched": 5,
+        "missing": 0,
+        "different": 0,
+        "destinationOnly": 4,
+        "differentColumns": {}
+      }
+    ],
+    "comparisonExclusions": [
+      "Database-generated RowVersion",
+      "CarVariants.Views changes on live reads"
+    ],
+    "note": "Destination-only catalog records are retained by the existing one-way mirror policy. User comparison covers referenced ID and FullName only."
+  },
+  "livePermissions": [
+    {
+      "role": "Admin",
+      "verified": true,
+      "orders": 11,
+      "expectedOrders": 11,
+      "usersEndpointStatus": 200
+    },
+    {
+      "role": "Sales",
+      "verified": false,
+      "note": "Live Sales demo login was not confirmed; no password retry/reset was performed after rejection."
+    },
+    {
+      "role": "Customer",
+      "verified": true,
+      "orders": 6,
+      "expectedOrders": 6,
+      "usersEndpointStatus": 403
+    }
+  ],
+  "environmentFindings": {
+    "primaryApiHasStaffNotifications": false,
+    "primaryApiHasNewOrderMirrorCounters": false,
+    "mirrorState": "synced",
+    "aiHttpStatus": 503,
+    "aiCode": "local_ai_unavailable",
+    "ollamaAvailable": false,
+    "visualBrowserVerified": false,
+    "visualBrowserReason": "Computer Use does not support URL policy enforcement for the current Coc Coc browser."
+  },
+  "fix": {
+    "issue": "Local upload returned 201, then GET of the new image returned 404 despite the file existing.",
+    "resolution": "Serve validated local upload paths directly through StoredImagesController; retain Supabase redirect behavior.",
+    "regressionTests": 5,
+    "httpVerification": "Upload, byte equality through API and MVC proxy, referenced-file delete conflict, detach, delete, GET 404."
+  },
+  "httpOperations": [
+    {
+      "method": "POST",
+      "path": "/api/Auth/register",
+      "covered": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/Auth/login",
+      "covered": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/Auth/refresh",
+      "covered": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/Auth/logout",
+      "covered": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/Auth/me",
+      "covered": true
+    },
+    {
+      "method": "PUT",
+      "path": "/api/Auth/me",
+      "covered": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/Auth/change-password",
+      "covered": true
+    },
+    {
+      "method": "GET",
+      "path": "/health",
+      "covered": true
+    },
+    {
+      "method": "GET",
+      "path": "/health/database",
+      "covered": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/Brands",
+      "covered": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/Brands",
+      "covered": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/Brands/{id}",
+      "covered": true
+    },
+    {
+      "method": "PUT",
+      "path": "/api/Brands/{id}",
+      "covered": true
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/Brands/{id}",
+      "covered": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/car-models",
+      "covered": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/car-models",
+      "covered": true
+    },
+    {
+      "method": "PUT",
+      "path": "/api/car-models/{id}",
+      "covered": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/Cars/search",
+      "covered": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/Cars",
+      "covered": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/Cars",
+      "covered": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/Cars/featured",
+      "covered": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/Cars/{id}",
+      "covered": true
+    },
+    {
+      "method": "PUT",
+      "path": "/api/Cars/{id}",
+      "covered": true
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/Cars/{id}",
+      "covered": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/car-variants",
+      "covered": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/car-variants",
+      "covered": true
+    },
+    {
+      "method": "PUT",
+      "path": "/api/car-variants/{id}",
+      "covered": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalog-mirror/status",
+      "covered": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/Dashboard/overview",
+      "covered": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/Dashboard/revenue",
+      "covered": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/Dashboard/orders",
+      "covered": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/Dashboard/top-cars",
+      "covered": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/Dashboard/top-brands",
+      "covered": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/Dashboard/export",
+      "covered": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/favorites",
+      "covered": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/favorites",
+      "covered": true
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/favorites/{carId}",
+      "covered": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/notifications/staff-orders",
+      "covered": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/notifications",
+      "covered": true
+    },
+    {
+      "method": "PUT",
+      "path": "/api/notifications/{id}/read",
+      "covered": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/Orders",
+      "covered": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/Orders",
+      "covered": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/Orders/{id}",
+      "covered": true
+    },
+    {
+      "method": "PUT",
+      "path": "/api/Orders/{id}/status",
+      "covered": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/Orders/{id}/cancel",
+      "covered": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/Orders/{id}/payments",
+      "covered": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/public/contacts",
+      "covered": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/public/contacts",
+      "covered": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/public/promotions",
+      "covered": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/public/audit",
+      "covered": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/quote-requests",
+      "covered": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/quote-requests",
+      "covered": true
+    },
+    {
+      "method": "PUT",
+      "path": "/api/quote-requests/{id}/status",
+      "covered": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/reviews",
+      "covered": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/reviews",
+      "covered": true
+    },
+    {
+      "method": "PUT",
+      "path": "/api/reviews/{id}",
+      "covered": true
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/reviews/{id}",
+      "covered": true
+    },
+    {
+      "method": "GET",
+      "path": "/uploads/{name}",
+      "covered": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/test-drive-bookings",
+      "covered": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/test-drive-bookings",
+      "covered": true
+    },
+    {
+      "method": "PUT",
+      "path": "/api/test-drive-bookings/{id}",
+      "covered": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/uploads",
+      "covered": true
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/uploads/{name}",
+      "covered": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/users",
+      "covered": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/users/sales",
+      "covered": true
+    },
+    {
+      "method": "PUT",
+      "path": "/api/users/{id}",
+      "covered": true
+    }
+  ]
+}

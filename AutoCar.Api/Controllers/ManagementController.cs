@@ -57,7 +57,11 @@ public class StoredImagesController(ImageStorage storage) : ControllerBase
     public IActionResult Get(string name)
     {
         ImageStorage.ValidateName(name);
-        return storage.IsCloud?Redirect(storage.PublicUrl(name)):NotFound();
+        if(storage.IsCloud)return Redirect(storage.PublicUrl(name));
+        var path=storage.LocalPath(name);
+        if(!System.IO.File.Exists(path))return NotFound();
+        // Runtime uploads need not be present in the build-time static asset manifest.
+        return PhysicalFile(path,name.EndsWith(".jpg",StringComparison.Ordinal)?"image/jpeg":name.EndsWith(".png",StringComparison.Ordinal)?"image/png":"image/webp");
     }
 }
 [ApiController,Route("api/notifications"),Authorize]
