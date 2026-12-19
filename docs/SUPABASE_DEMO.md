@@ -1,5 +1,7 @@
 # Đăng nhập, thêm xe bằng REST API và kiểm tra trên máy khác
 
+Muốn xe mới trên Cloud cũng xuất hiện trong SQL Server/SSMS, làm theo [hướng dẫn SQL Server mirror](SQL_SERVER_MIRROR.md). API dùng PostgreSQL không tự cập nhật SQL Server nếu chưa bật tính năng này. Bản sao danh mục cập nhật định kỳ, không đồng bộ tài khoản hoặc đơn hàng.
+
 ## Kết quả đã kiểm tra ngày 19/12/2026
 
 Dữ liệu SQL Server cũ đã có trên Supabase AutoCar-VN. Đã đối chiếu 21 bảng theo khóa chính và từng giá trị: 9 tài khoản (gồm password hash và role), 15 hãng, 39 dòng xe, 80 xe, 78 ảnh danh mục, tồn kho, 7 đơn hàng, 2 thanh toán và các bảng còn lại đều được giữ. Độ chính xác thời gian được chuẩn hóa theo microsecond của PostgreSQL. Lượt xem ở 2 xe đã thay đổi khi sử dụng; không ghi đè lượt xem hoặc các phiên đăng nhập mới trên Cloud. Không chạy lại import vì database đích đã có dữ liệu.

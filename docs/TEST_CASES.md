@@ -1,5 +1,15 @@
 # Kiểm thử AutoCar
 
+## Kết quả bổ sung ngày 19/12/2026: mirror SQL Server và upload Admin
+
+- Build toàn solution đạt 0 lỗi, 0 cảnh báo.
+- xUnit đạt **47 bài**, **1 bài bỏ qua** vì chưa cấp `AUTOCAR_LOCAL_POSTGRES_TEST` cho PostgreSQL thử nghiệm riêng. Bài mirror chạy SQL Server thật trong database tạm `autocar_mirror_test_<GUID>`, không ghi vào database ứng dụng trong bộ test.
+- Mirror được kiểm tra giữ ID, thêm/sửa Unicode và giá, tồn kho, ẩn/hiện, thay ảnh, lặp lại không trùng, RowVersion riêng, giữ tài khoản, rollback khi lỗi và khóa giữa các worker. Lỗi worker được báo trạng thái và không làm dừng background service.
+- Bộ console Web đạt **14/14**, gồm hai bài mới: multipart vẫn giữ đúng file sau MVC đọc form và cập nhật JSON vẫn đi qua gateway. Trước khi sửa, bài multipart thất bại với `IOException`; sau khi sửa đã đạt.
+- Kiểm tra vận hành thật: API vẫn kết nối PostgreSQL; SQL Server `AutoCarDB` đã có xe **81** và xe **82**, mã `API-TEST-20261219-01`, thay vì chỉ 80 xe cũ. Xe 82 khớp API về ID, mã, tên, giá, trạng thái hiển thị, tồn kho và số ảnh. Đọc chi tiết qua API làm tăng lượt xem; chu kỳ mirror tiếp theo đã cập nhật lượt xem vào SQL Server. Endpoint trạng thái mirror trả **401** khi chưa xác thực.
+
+Xem [hướng dẫn cấu hình, xem SSMS và giới hạn của mirror](SQL_SERVER_MIRROR.md). Các kết quả cũ bên dưới là nhật ký theo từng thời điểm, không thay thế kết quả bổ sung này.
+
 ## Kết quả ngày 16/12/2026
 
 | Nhóm | Kết quả |

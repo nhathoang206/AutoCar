@@ -50,8 +50,11 @@ Web MVC không trả TokenDto ra JavaScript: server gọi login, giữ token tro
 | POST /car-variants | Admin | cùng CarService với /cars →201 |
 | PUT /car-variants/{id} | Admin | cùng CarService →204 |
 | POST /uploads | Admin | multipart `file`; 201 `{url}` |
+| GET /catalog-mirror/status | Admin | trạng thái bản sao SQL Server: enabled, state, lastSuccess, cars, errorCode |
 
 `cars` là DTO tổng hợp từ CarVariant + CarModel + Brand + Inventory + Images, **không có bảng Cars riêng**. Không có hai nguồn giá/tồn mâu thuẫn nhau.
+
+Khi dùng PostgreSQL, có thể bật [SQL Server mirror](SQL_SERVER_MIRROR.md) để xem danh mục trong SSMS. POST/PUT vẫn lưu vào Supabase; bản sao SQL Server đối chiếu nền khoảng 15 giây/lần. Phản hồi 201/204 của API không có nghĩa mirror đã hoàn tất. Dùng `/catalog-mirror/status` để kiểm tra; tính năng không đồng bộ tài khoản hoặc đơn hàng.
 
 Query /cars: `search`, `brandId`, `minPrice`, `maxPrice`, `year`, `seats`, `fuel`, `transmission`, `bodyStyle`, `inStock`, `featured`, `sort=newest|price_asc|price_desc`, `page=1`, `pageSize=12` (1–100), `includeHidden` chỉ Admin.
 

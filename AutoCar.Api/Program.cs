@@ -19,6 +19,9 @@ if (builder.Environment.IsDevelopment())
         .AddUserSecrets<Program>(optional: true).AddEnvironmentVariables().AddCommandLine(args);
 var cloudDatabase=DatabaseConfiguration.IsPostgres(builder.Configuration);
 builder.Services.AddAutoCarDatabase(builder.Configuration);
+builder.Services.AddSingleton(CatalogMirrorSettings.Read(builder.Configuration));
+builder.Services.AddSingleton<CatalogMirrorStatus>();
+builder.Services.AddHostedService<CatalogMirrorWorker>();
 var storageSettings=builder.Configuration.GetSection("Supabase").Get<SupabaseStorageSettings>()??new();
 if(ImageStorage.UsesCloud(builder.Configuration))storageSettings.Validate(requireSecret:true);
 builder.Services.AddSingleton(storageSettings);
