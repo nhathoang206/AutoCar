@@ -1,5 +1,7 @@
 # AutoCar RESTful API v1
 
+Thực hành từng bước trên Swagger: [bộ hướng dẫn mới cho 65 thao tác, kèm giải thích tiếng Việt và JSON mẫu](SWAGGER_FULL_TEST_GUIDE.md).
+
 Base URL Development: `http://localhost:5180/api`. Swagger: `/swagger`, OpenAPI JSON: `/swagger/v1/swagger.json`. Controllers dùng `[ApiController]`, DTO và Data Annotations; JSON camelCase. Swagger Authorize dùng access token nhận từ login (scheme Bearer).
 
 ## Authentication

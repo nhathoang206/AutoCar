@@ -1,5 +1,7 @@
 # AutoCar
 
+Mới bắt đầu kiểm thử API: [hướng dẫn đầy đủ 65 thao tác Swagger, giải thích tiếng Việt và ví dụ dữ liệu mới](docs/SWAGGER_FULL_TEST_GUIDE.md).
+
 Hướng dẫn thao tác: [đăng nhập, thêm xe bằng REST API và kiểm tra Supabase trên máy khác](docs/SUPABASE_DEMO.md). Dữ liệu cũ đã được đối chiếu trên Supabase ngày 19/12/2026; xe mẫu đồng bộ có mã `SUPABASE-DEMO-01`, ID `81`.
 
 Để xe thêm/sửa trên Web hoặc API tự xuất hiện trong SQL Server và xem bằng SSMS, xem [hướng dẫn bật đồng bộ danh mục một chiều từ Supabase](docs/SQL_SERVER_MIRROR.md). Tính năng mặc định tắt, khi bật sẽ đối chiếu khoảng 15 giây/lần; Supabase tiếp tục là dữ liệu chính.
