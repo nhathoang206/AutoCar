@@ -1,5 +1,7 @@
 # Thiết lập Supabase Cloud cho AutoCar
 
+**Cập nhật 19/12/2026:** đã kết nối project thật và đối chiếu đầy đủ dữ liệu SQL Server cũ trên 21 bảng; đã thử đăng nhập, tạo xe ID 81 bằng REST API và đọc lại qua hai tiến trình API cùng Supabase. Xem [hướng dẫn thực hành và kết quả mới](docs/SUPABASE_DEMO.md), gồm cách kiểm tra tiếp trên máy tính khác và lệnh `--cloud-verify`. Các phần mô tả “chưa chạy trên AutoCar-VN” bên dưới ghi lại trạng thái tại thời điểm chuẩn bị ban đầu.
+
 Tài liệu áp dụng cho nhánh `master`, ASP.NET Core .NET 8 và EF Core 8. Mã nguồn đã được chuẩn bị để chạy chung PostgreSQL và ảnh Supabase. Việc điền bí mật, khởi tạo schema và chuyển dữ liệu thật phải do người quản trị thực hiện sau khi xem xét kế hoạch. Các thao tác này chưa được chạy trên AutoCar-VN.
 
 ## 1. Kiến trúc và phạm vi thay đổi

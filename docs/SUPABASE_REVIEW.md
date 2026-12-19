@@ -1,5 +1,7 @@
 # Báo cáo chuyển đổi Supabase Cloud
 
+**Cập nhật vận hành 19/12/2026:** đã xác nhận dữ liệu cũ có đầy đủ trên Supabase thật bằng đối chiếu 21 bảng; đã kiểm tra Storage thật, đăng nhập MVC, JWT dùng chung, tạo một xe bằng REST API và đọc qua hai tiến trình độc lập. Bộ test hiện đạt 40/40 với PostgreSQL thử nghiệm cục bộ. Chi tiết và giới hạn kiểm tra máy khác ở [SUPABASE_DEMO.md](SUPABASE_DEMO.md). Các kết quả/giới hạn bên dưới là báo cáo tại thời điểm phát triển Cloud ban đầu.
+
 Phần tích hợp được phát triển trên nhánh feature/supabase-cloud và được đưa vào bản cập nhật toàn bộ dự án cho nhánh master. Không có migration/copy/xóa/reset dữ liệu thật trên AutoCar-VN hoặc SQL Server trong quá trình cập nhật mã nguồn.
 
 ## Kết quả triển khai

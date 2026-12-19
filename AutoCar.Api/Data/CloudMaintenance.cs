@@ -13,7 +13,7 @@ public static class CloudMaintenance
     public static async Task Run(IServiceProvider services, IConfiguration config, string[] args, IHostEnvironment environment)
     {
         var commands = args.Where(x => x.StartsWith("--cloud-", StringComparison.Ordinal)).ToArray();
-        if (commands.Length != 1 || !new[] { "--cloud-migrate", "--cloud-seed", "--cloud-import-plan", "--cloud-import", "--cloud-images-plan", "--cloud-images" }.Contains(commands[0]))
+        if (commands.Length != 1 || !new[] { "--cloud-migrate", "--cloud-seed", "--cloud-import-plan", "--cloud-import", "--cloud-verify", "--cloud-images-plan", "--cloud-images" }.Contains(commands[0]))
             throw new CloudOperationException("Choose one documented --cloud-* maintenance command.");
         if (!DatabaseConfiguration.IsPostgres(config) || !config.GetValue<bool>("Cloud:MaintenanceEnabled"))
             throw new CloudOperationException("Cloud maintenance requires Database:Provider=PostgreSQL and Cloud:MaintenanceEnabled=true on the designated operator process.");
@@ -31,6 +31,9 @@ public static class CloudMaintenance
         {
             switch (commands[0])
             {
+                case "--cloud-verify":
+                    await CloudDataVerification.Run(config, db, args.Contains("--ignore-view-counts"));
+                    break;
                 case "--cloud-migrate":
                     // Forward migration only. Never EnsureDeleted, EnsureCreated or a target downgrade.
                     await db.Database.MigrateAsync();

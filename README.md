@@ -1,5 +1,7 @@
 # AutoCar
 
+Hướng dẫn thao tác: [đăng nhập, thêm xe bằng REST API và kiểm tra Supabase trên máy khác](docs/SUPABASE_DEMO.md). Dữ liệu cũ đã được đối chiếu trên Supabase ngày 19/12/2026; xe mẫu đồng bộ có mã `SUPABASE-DEMO-01`, ID `81`.
+
 Để các máy dùng chung dữ liệu và ảnh qua Internet, xem [hướng dẫn Supabase Cloud](SUPABASE_SETUP.md). Nhánh `master` hỗ trợ PostgreSQL qua Session pooler, Supabase Storage và chế độ SQL Server dự phòng. Mỗi máy cần cấu hình bí mật riêng trong file local hoặc User Secrets; Git không chứa mật khẩu và khóa Cloud. Cloud không tự chạy migration hoặc seed khi thành viên mở Visual Studio. Hướng dẫn SQL Server cục bộ hiện có tiếp tục ở bên dưới.
 
 AutoCar là website showroom và quản lý bán xe dùng ASP.NET Core .NET 8, SQL Server hoặc PostgreSQL, EF Core và ASP.NET Core Identity.

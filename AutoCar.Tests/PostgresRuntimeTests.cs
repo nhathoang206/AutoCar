@@ -1,4 +1,5 @@
 using AutoCar.Api.Data;
+using AutoCar.Api.Controllers;
 using AutoCar.Api.Models;
 using AutoCar.Api.Services;
 using AutoCar.Shared.Contracts;
@@ -96,6 +97,22 @@ public class PostgresRuntimeTests
         Assert.NotEmpty(created.InventoryVersion!);
         Assert.Equal(1234567890.12m,created.Price);
         Assert.Equal("Hãng kiểm thử",created.Brand);
+
+        await using (var detailDb = new PostgresDbContext(options.Options))
+        {
+            var controller = new CarsController(new CarService(detailDb), detailDb)
+            {
+                ControllerContext = new Microsoft.AspNetCore.Mvc.ControllerContext { HttpContext = new DefaultHttpContext() }
+            };
+            var detail = await controller.Get(created.Id);
+            Assert.Equal(created.Views + 1, detail.Views);
+            await using var editDb = new PostgresDbContext(options.Options);
+            var stored = await editDb.CarVariants.AsNoTracking().SingleAsync(x => x.Id == created.Id);
+            Assert.Equal(Convert.ToBase64String(stored.RowVersion), detail.RowVersion);
+            detail.Description = "Updated immediately after reading the detail endpoint";
+            await new CarService(editDb).Update(created.Id, detail);
+            Assert.Equal(detail.Description, (await editDb.CarVariants.AsNoTracking().SingleAsync(x => x.Id == created.Id)).Description);
+        }
 
         await using var first=new PostgresDbContext(options.Options);
         await using var second=new PostgresDbContext(options.Options);

@@ -16,7 +16,11 @@ public class CarsController(CarService cars,AppDbContext db) : ControllerBase
     [HttpGet("{id:int}")]
     public async Task<CarDto> Get(int id)
     {
-        var c=await cars.Find(id,User.IsInRole("Admin"));await db.CarVariants.Where(x=>x.Id==id).ExecuteUpdateAsync(s=>s.SetProperty(x=>x.Views,x=>x.Views+1));return c.Dto();
+        var c=await cars.Find(id,User.IsInRole("Admin"));
+        await db.CarVariants.Where(x=>x.Id==id).ExecuteUpdateAsync(s=>s.SetProperty(x=>x.Views,x=>x.Views+1));
+        // The view update also regenerates RowVersion. Return the current token for a subsequent PUT.
+        await db.Entry(c).ReloadAsync();
+        return c.Dto();
     }
     [HttpPost,Authorize(Roles="Admin")]
     public async Task<IActionResult> Create(CarInput input){var c=await cars.Create(input);return CreatedAtAction(nameof(Get),new{id=c.Id},c);}

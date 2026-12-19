@@ -9,7 +9,6 @@ public static class LocalImageTransfer
     {
         var configured = config["Cloud:LocalUploadDirectory"];
         var directory = Path.GetFullPath(string.IsNullOrWhiteSpace(configured) ? Path.Combine(environment.ContentRootPath, "wwwroot", "uploads") : configured);
-        if (!Directory.Exists(directory)) throw new CloudOperationException("Configure Cloud:LocalUploadDirectory pointing to the original wwwroot/uploads directory or its backup.");
         var cloud = services.GetRequiredService<SupabaseStorage>();
         var paths = (await db.CarImages.Select(x => x.Url).ToListAsync())
             .Concat(await db.Brands.Where(x => x.LogoUrl != null).Select(x => x.LogoUrl!).ToListAsync())
@@ -20,6 +19,8 @@ public static class LocalImageTransfer
             var name = url["/uploads/".Length..];
             ImageStorage.ValidateName(name);
             if (await cloud.Exists(name)) { existing++; continue; }
+            if (!Directory.Exists(directory))
+                throw new CloudOperationException("Configure Cloud:LocalUploadDirectory pointing to the original wwwroot/uploads directory or its backup.");
             var file = Path.Combine(directory, name);
             if (!File.Exists(file)) { missing++; Console.WriteLine($"Missing local file {name}. Restore it from its original machine/backup."); continue; }
             await using var content = File.OpenRead(file);
