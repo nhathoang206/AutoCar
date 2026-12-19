@@ -18,8 +18,13 @@ public class OrderService(AppDbContext db)
         var c=await db.CarVariants.Include(x=>x.Inventory).Include(x=>x.CarModel.Brand).SingleOrDefaultAsync(x=>x.Id==i.CarId&&x.IsVisible&&x.CarModel.Brand.IsActive)??throw new BusinessException(404,"Xe không tồn tại.");
         if(c.Inventory.Stock<i.Quantity)throw new BusinessException(409,"Số lượng xe hiện có không đủ.");
         if(c.Price<=0)throw new BusinessException(409,"Xe chưa có giá đặt hàng. Vui lòng gửi yêu cầu báo giá.");
+        var admins=await (from membership in db.UserRoles join role in db.Roles on membership.RoleId equals role.Id
+            where role.Name=="Admin" select membership.UserId).Distinct().ToListAsync();
         var o=new Order{UserId=uid,Total=c.Price*i.Quantity,Note=i.Note,Items=[new(){CarVariantId=c.Id,Quantity=i.Quantity,UnitPrice=c.Price}],History=[new(){Status="Pending",ActorId=uid,Note="Tạo yêu cầu đặt xe; chưa giữ tồn kho."}]};
-        db.Orders.Add(o);await db.SaveChangesAsync();return o;
+        await using var tx=await db.Database.BeginTransactionAsync();
+        db.Orders.Add(o);await db.SaveChangesAsync();
+        db.Notifications.AddRange(admins.Select(adminId=>StaffOrderNotifications.NewOrder(adminId,o.Id)));
+        await db.SaveChangesAsync();await tx.CommitAsync();return o;
     }
     public async Task Change(int id,StatusInput input,string actor,bool admin)
     {
@@ -30,6 +35,8 @@ public class OrderService(AppDbContext db)
         {
             if(!admin)throw new BusinessException(403,"Chỉ Admin được phân công.");
             if(!await (from u in db.Users join l in db.UserRoles on u.Id equals l.UserId join r in db.Roles on l.RoleId equals r.Id where u.Id==input.AssignedSalesId&&r.Name=="Sales"&&(!u.LockoutEnd.HasValue||u.LockoutEnd<=DateTimeOffset.UtcNow) select u).AnyAsync())throw new BusinessException(400,"Nhân viên Sales không hợp lệ.");
+            if(o.AssignedSalesId!=input.AssignedSalesId)
+                db.Notifications.Add(StaffOrderNotifications.AssignedOrder(input.AssignedSalesId,id));
             o.AssignedSalesId=input.AssignedSalesId;
         }
         if(input.Status!=o.Status)

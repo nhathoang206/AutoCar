@@ -109,6 +109,8 @@ Nếu đổi cổng API, thêm `{"Api":{"BaseUrl":"http://localhost:CONG_API/"}}
 
 Các tài khoản trên chỉ đăng nhập được trong Development. Admin và Sales vào `/admin`. Sales có thể xem đơn hàng, lịch hẹn và yêu cầu tư vấn được phân công. Customer vào `/tai-khoan` để xem đơn, lịch hẹn, tư vấn và thông báo.
 
+Khi khách đặt xe mới, Admin nhận thông báo ở góc dưới bên trái trang quản trị. Khi Admin giao đơn, Sales được giao nhận thông báo tương tự. Trang đang mở kiểm tra khoảng 10 giây/lần; bấm × để đóng và đánh dấu đã đọc. Thông báo chưa đọc được giữ trong database và hiện khi quay lại trang quản trị. Sau khi cập nhật mã, chạy lại API và Web rồi tải lại trang.
+
 Database mới có 15 hãng, 39 dòng, 78 phiên bản, ảnh xe, giá minh họa, tồn kho và khuyến mãi. `customer1` có xe yêu thích, lịch lái thử, yêu cầu tư vấn, một đơn chờ xác nhận và một đơn đã thanh toán, bàn giao. Đơn đã bán có thanh toán, lịch sử và đánh giá, đồng thời ghi nhận một xe đã bán trong tồn kho phiên bản demo. Trình tự trình diễn có trong [kịch bản demo](docs/DEMO_GUIDE.md).
 
 Khi dùng database cũ, seed giữ mã và giá của phiên bản đã có, thêm tồn kho hoặc ảnh còn thiếu và bổ sung vai trò thiếu của tài khoản demo xác định được. Tài khoản demo nhận diện được từ seed cũ chuyển sang cấu hình mới một lần và giữ nguyên ID. Tài khoản thường giữ mật khẩu hiện tại. Nếu gặp xung đột tên đăng nhập hoặc email với hồ sơ hiện có, xem lỗi trong console và dùng database demo riêng trong khi xác minh hồ sơ.

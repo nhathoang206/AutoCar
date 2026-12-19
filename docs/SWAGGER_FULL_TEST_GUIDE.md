@@ -735,6 +735,8 @@ Authorize Customer A. Kỳ vọng **200**, có thông báo do thay đổi đơn/
 
 Authorize A, điền ID thông báo của A, không có body. Kỳ vọng **204**; GET lại thấy `isRead=true`. Customer B dùng ID thông báo của A nhận **404**.
 
+**Thông báo góc màn hình cho Admin/Sales:** khách tạo đơn mới sẽ lưu thông báo cho các Admin; Admin phân công đơn sẽ lưu thông báo cho Sales được giao. Trên `/admin`, thông báo hiện ở góc dưới bên trái, kiểm tra mỗi 10 giây khi trang đang mở và đánh dấu đã đọc khi bấm ×. Endpoint hỗ trợ `GET /api/notifications/staff-orders` chỉ cho Admin/Sales, trả tối đa 20 thông báo chưa đọc của chính người gọi, cũ trước mới sau. Không có body; Customer gọi nhận **403**. Giao lại cho cùng Sales không tạo thêm thông báo. Các sự kiện trước khi bản mới chạy không được tạo lại thành thông báo.
+
 ### `POST /api/public/contacts` (Gửi một liên hệ mới từ khách truy cập)
 
 Không cần Authorize, dán:

@@ -35,7 +35,7 @@ Admin đã đăng nhập → chọn dòng xe → nhập thông tin/ảnh/stock �
 
 ### UC02 – Đặt xe và xác nhận
 
-Customer chọn xe/quantity → API kiểm xe hiển thị và stock hiện tại → tạo Pending, chụp giá. Admin phân công Sales hoặc tự xác nhận → Serializable transaction kiểm stock một lần nữa → trừ tồn/tăng số bán → Confirmed. Thiếu hàng 409 không ghi từng phần. Customer xem lịch sử trong tài khoản.
+Customer chọn xe/quantity → API kiểm xe hiển thị và stock hiện tại → tạo Pending, chụp giá và lưu thông báo cho các Admin trong cùng transaction. Admin phân công Sales → lưu thông báo cho đúng Sales mới được giao, cùng transaction thay đổi đơn; giữ cùng người phụ trách không báo trùng. Admin/Sales nhận thông báo ở góc dưới bên trái trang quản trị, kiểm tra khoảng 10 giây/lần khi trang đang mở; bấm đóng để đánh dấu đã đọc. Thông báo chưa đọc còn trong database khi người nhận quay lại. Thông báo không tự mở đơn hay đổi trạng thái. Admin hoặc Sales được giao xác nhận → Serializable transaction kiểm stock một lần nữa → trừ tồn/tăng số bán → Confirmed. Thiếu hàng 409 không ghi từng phần. Customer xem lịch sử trong tài khoản.
 
 ### UC03 – Hoàn tất giao dịch
 

@@ -120,6 +120,7 @@ PUT gửi đủ DTO và **hai version mới nhất từ GET**; version cũ →40
 | PUT /reviews/{id} | Chủ sở hữu | cùng review DTO →204 |
 | DELETE /reviews/{id} | Chủ sở hữu/Admin | 204 |
 | GET /notifications | Auth của mình | 50 thông báo gần nhất |
+| GET /notifications/staff-orders | Admin, Sales | tối đa 20 thông báo đặt/giao đơn chưa đọc của mình, ID tăng dần |
 | PUT /notifications/{id}/read | Chủ sở hữu | 204 |
 
 Order transitions:

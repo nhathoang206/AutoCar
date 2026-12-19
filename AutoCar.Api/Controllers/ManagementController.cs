@@ -64,6 +64,10 @@ public class StoredImagesController(ImageStorage storage) : ControllerBase
 public class NotificationsController(AppDbContext db) : ControllerBase
 {
     private string Uid=>User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+    [HttpGet("staff-orders"),Authorize(Roles="Admin,Sales")]
+    public async Task<IActionResult> StaffOrders()=>Ok(await db.Notifications.AsNoTracking()
+        .Where(x=>x.UserId==Uid&&!x.IsRead&&(x.Message.StartsWith(StaffOrderNotifications.NewOrderPrefix)||x.Message.StartsWith(StaffOrderNotifications.AssignedOrderPrefix)))
+        .OrderBy(x=>x.Id).Select(x=>new{x.Id,x.Message,x.CreatedAt}).Take(20).ToListAsync());
     [HttpGet]public async Task<IActionResult> Get()=>Ok(await db.Notifications.AsNoTracking().Where(x=>x.UserId==Uid).OrderByDescending(x=>x.Id).Select(x=>new{x.Id,x.Message,x.IsRead,x.CreatedAt}).Take(50).ToListAsync());
     [HttpPut("{id:int}/read")]public async Task<IActionResult> Read(int id){var n=await db.Notifications.SingleOrDefaultAsync(x=>x.Id==id&&x.UserId==Uid);if(n==null)return NotFound();n.IsRead=true;await db.SaveChangesAsync();return NoContent();}
 }

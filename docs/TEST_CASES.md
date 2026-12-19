@@ -1,5 +1,14 @@
 # Kiểm thử AutoCar
 
+## Thông báo đặt/giao đơn cho Admin và Sales ngày 19/12/2026
+
+- Build API, Web và hai project test đạt 0 lỗi, 0 cảnh báo. xUnit đạt **51 bài**, 2 bài PostgreSQL cục bộ bỏ qua. Bộ Web console đạt **14/14**. `node --test scripts/Test-StaffNotifications.cjs` đạt **8/8**.
+- Database LocalDB riêng xác nhận: tạo đơn báo cho cả hai Admin thử, không gửi cho Sales/Customer; phân công báo đúng Sales; cùng người phụ trách không báo trùng; chuyển người phụ trách báo Sales mới; chuyển trạng thái không hợp lệ không lưu việc giao hoặc thông báo. Tạo đơn thiếu tồn không tạo thông báo. Giả lập lỗi INSERT Notifications sau khi lưu đơn xác nhận rollback cả đơn, chi tiết và lịch sử.
+- Endpoint thông báo nhân viên chỉ lấy thông báo đặt/giao chưa đọc thuộc người gọi; loại thông báo hồ sơ không liên quan. Đánh dấu đã đọc chỉ áp dụng cho thông báo của mình, ID người khác trả 404.
+- Kiểm thử JavaScript: Admin nhận đơn mới, Sales nhận đơn được giao, hàng đợi không lặp và không ghi đè thông báo đang xem, đóng gửi PUT kèm CSRF, Customer không chạy polling, tab ẩn tạm ngừng và kiểm tra khi trở lại, lỗi mạng có thử lại, 401 dừng polling, quay lại bằng back/forward khởi động lại, nội dung được hiển thị bằng textContent.
+- Kiểm tra trực quan desktop/mobile chưa thực hiện được: công cụ Computer Use dừng vì chưa hỗ trợ kiểm soát URL cho trình duyệt Cốc Cốc hiện tại. Không tạo đơn hoặc phân công đơn thật trên Supabase để kiểm thử.
+- Kiểm tra thủ công sau khi chạy lại API/Web: mở Admin và Customer ở hai hồ sơ trình duyệt tách biệt, khách đặt một đơn → Admin thấy thông báo trong khoảng 10 giây; giao đơn cho Sales rồi mở hồ sơ Sales riêng → Sales thấy thông báo; bấm × và tải lại để kiểm tra đã đọc. Thông báo chỉ có nội dung và nút đóng.
+
 ## Mở rộng mirror đơn hàng ngày 19/12/2026
 
 - Build API/test và công cụ đối chiếu đạt 0 lỗi, 0 cảnh báo. xUnit đạt **50/52** khi bật SQL Server LocalDB riêng; 2 bài PostgreSQL cục bộ được bỏ qua vì chưa cấu hình server kiểm thử.
