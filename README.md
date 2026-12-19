@@ -1,5 +1,7 @@
 # AutoCar
 
+Chức năng [hóa đơn, hợp đồng mua xe và thời hạn thanh toán / giao xe / bảo hành](docs/ORDER_DOCUMENTS.md) dành cho khách hàng và quản trị; hỗ trợ xem, in A4 và lưu PDF.
+
 Mới bắt đầu kiểm thử API: [hướng dẫn đầy đủ 65 thao tác Swagger, giải thích tiếng Việt và ví dụ dữ liệu mới](docs/SWAGGER_FULL_TEST_GUIDE.md).
 
 Hướng dẫn thao tác: [đăng nhập, thêm xe bằng REST API và kiểm tra Supabase trên máy khác](docs/SUPABASE_DEMO.md). Dữ liệu cũ đã được đối chiếu trên Supabase ngày 19/12/2026; xe mẫu đồng bộ có mã `SUPABASE-DEMO-01`, ID `81`.

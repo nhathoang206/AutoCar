@@ -450,8 +450,14 @@ namespace AutoCar.Api.Migrations
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("datetimeoffset");
 
+                    b.Property<DateTimeOffset?>("DeliveryDueAt")
+                        .HasColumnType("datetimeoffset");
+
                     b.Property<string>("Note")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTimeOffset?>("PaymentDueAt")
+                        .HasColumnType("datetimeoffset");
 
                     b.Property<string>("PaymentStatus")
                         .IsRequired()
@@ -474,6 +480,9 @@ namespace AutoCar.Api.Migrations
                     b.Property<string>("UserId")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
+
+                    b.Property<int?>("WarrantyMonths")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 

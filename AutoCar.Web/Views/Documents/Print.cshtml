@@ -1,0 +1,82 @@
+@using System.Globalization
+@model AutoCar.Shared.Contracts.OrderDocumentDto
+@{
+    Layout=null;
+    var contract=(bool)ViewBag.IsContract;
+    var title=contract?"HỢP ĐỒNG MUA BÁN XE":"HÓA ĐƠN BÁN XE";
+    var number=contract?Model.ContractNumber:Model.InvoiceNumber;
+    var states=new Dictionary<string,string>{{"Pending","Chờ xác nhận"},{"Confirmed","Đã xác nhận"},{"Completed","Đã hoàn tất"},{"Cancelled","Đã hủy"},{"Rejected","Đã từ chối"}};
+    var payments=new Dictionary<string,string>{{"Unpaid","Chưa thanh toán"},{"Partial","Thanh toán một phần"},{"Paid","Đã thanh toán đủ"},{"RefundRequired","Cần hoàn tiền"}};
+    string Day(DateTimeOffset? value)=>value?.ToOffset(TimeSpan.FromHours(7)).ToString("dd/MM/yyyy")??"Chưa thỏa thuận";
+    string Money(decimal value)=>value.ToString("N0",CultureInfo.GetCultureInfo("vi-VN"))+" VNĐ";
+    string Text(string? value)=>string.IsNullOrWhiteSpace(value)?"Chưa cung cấp":value;
+}
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>@number · @title · AutoCar</title>
+    <link rel="stylesheet" href="/css/order-documents.css" asp-append-version="true" />
+</head>
+<body class="document-page">
+<nav class="document-toolbar" aria-label="Thao tác chứng từ">
+    <a href="@(User.IsInRole("Admin")||User.IsInRole("Sales")?"/admin/documents":"/tai-khoan#documents")">← Hóa đơn &amp; hợp đồng</a>
+    <a href="/chung-tu/@Model.Id/@(contract?"hoa-don":"hop-dong")">@(contract?"Xem hóa đơn":"Xem hợp đồng")</a>
+    <button type="button" id="print-document">In / Lưu PDF</button>
+</nav>
+<main class="document-sheet">
+    <header class="document-heading"><div><strong class="document-brand">AutoCar</strong><p>Showroom ô tô · TP. Hồ Chí Minh</p><p>Chứng từ nội bộ của hệ thống AutoCar</p></div><div><strong>@number</strong><p>Đơn hàng #@Model.Id</p><p>Ngày đặt: @Day(Model.CreatedAt)</p></div></header>
+    <h1>@title</h1>
+    <p class="document-state">@states.GetValueOrDefault(Model.Status,Model.Status) · @payments.GetValueOrDefault(Model.PaymentStatus,Model.PaymentStatus)</p>
+    @if(Model.Status=="Pending") { <p class="document-notice">BẢN DỰ THẢO — Đơn hàng đang chờ xác nhận. Các thời hạn cần được hai bên thống nhất.</p> }
+    @if(Model.Status is "Cancelled" or "Rejected") { <p class="document-notice">ĐƠN ĐÃ HỦY / TỪ CHỐI — Chứng từ được lưu để tra cứu lịch sử.</p> }
+    @if(contract) {
+        <h2>1. Thông tin bên bán và bên mua</h2>
+        <p><strong>Bên bán:</strong> AutoCar Showroom</p>
+        <p>Đại diện: ................................................ Chức vụ: ................................................</p>
+        <p>Địa chỉ / Mã số thuế: ........................................................................................................</p>
+    } else { <h2>Thông tin khách hàng</h2> }
+    <p><strong>@(contract?"Bên mua":"Khách hàng"):</strong> @Model.Customer</p>
+    <p>Điện thoại: @Text(Model.Phone) · Email: @Text(Model.Email)</p>
+    <p>Địa chỉ: @Text(Model.Address)</p>
+    @if(contract) { <p>CCCD / Mã số thuế: ........................................................................................................</p> }
+    <h2>@(contract?"2. Xe và giá trị mua bán":"Chi tiết xe")</h2>
+    <table>
+        <thead><tr><th>Xe / Mã phiên bản</th><th>Năm</th><th>SL</th><th>Đơn giá</th><th>Thành tiền</th></tr></thead>
+        <tbody>@foreach(var item in Model.Items) { <tr><td>@item.Name<br /><small>@item.Code</small></td><td>@item.Year</td><td>@item.Quantity</td><td class="amount">@Money(item.UnitPrice)</td><td class="amount">@Money(item.UnitPrice*item.Quantity)</td></tr> }</tbody>
+    </table>
+    <div class="document-totals"><p>Tổng giá trị: <strong>@Money(Model.Total)</strong></p><p>Đã ghi nhận thanh toán: <strong>@Money(Model.Paid)</strong></p><p>Còn phải thanh toán: <strong>@Money(Model.Remaining)</strong></p></div>
+    @if(Model.PaymentStatus=="RefundRequired") { <p class="document-notice">Số tiền đã nhận cần được đối chiếu để hoàn tiền. Chứng từ này chưa xác nhận việc hoàn tiền.</p> }
+    <h2>@(contract?"3. Thanh toán, giao xe và bảo hành":"Thời hạn thanh toán, giao xe và bảo hành")</h2>
+    <dl class="document-deadlines">
+        <div><dt>Hạn thanh toán</dt><dd>@Day(Model.PaymentDueAt)</dd></div>
+        <div><dt>Ngày giao xe dự kiến</dt><dd>@Day(Model.DeliveryDueAt)</dd></div>
+        <div><dt>Thời hạn bảo hành</dt><dd>@(Model.WarrantyMonths.HasValue?Model.WarrantyMonths+" tháng":"Chưa thỏa thuận")</dd></div>
+        <div><dt>Ngày hoàn tất bàn giao</dt><dd>@(Model.CompletedAt.HasValue?Day(Model.CompletedAt):"Chưa bàn giao")</dd></div>
+        <div><dt>Ngày hết hạn bảo hành</dt><dd>@(Model.WarrantyEndsAt.HasValue?Day(Model.WarrantyEndsAt):"Chưa xác định")</dd></div>
+    </dl>
+    <p>Bảo hành tính từ ngày hoàn tất bàn giao được ghi nhận trên hệ thống. Nội dung, phạm vi bảo hành và hồ sơ xe được hai bên đối chiếu khi bàn giao.</p>
+    @if(contract) {
+        <p>Thanh toán bằng chuyển khoản theo thông tin do bên bán cung cấp. Các khoản đã nhận được liệt kê dưới đây.</p>
+        <p>Số khung (VIN): ........................................ Số máy: ........................................</p>
+        <p>Màu xe / Địa điểm bàn giao: ........................................................................................</p>
+    }
+    <h2>@(contract?"4. Các khoản thanh toán đã ghi nhận":"Lịch sử thanh toán")</h2>
+    @if(Model.Payments.Count==0) { <p>Chưa ghi nhận khoản thanh toán nào.</p> }
+    else {
+        <table><thead><tr><th>Ngày</th><th>Mã tham chiếu</th><th>Số tiền</th></tr></thead><tbody>@foreach(var payment in Model.Payments) { <tr><td>@Day(payment.At)</td><td>@payment.Reference</td><td class="amount">@Money(payment.Amount)</td></tr> }</tbody></table>
+    }
+    @if(!string.IsNullOrWhiteSpace(Model.Note)) { <h2>Ghi chú đơn hàng</h2><p class="document-note">@Model.Note</p> }
+    @if(contract) {
+        <h2>5. Xác nhận thỏa thuận</h2>
+        <p>Hai bên kiểm tra thông tin xe, giá trị, các khoản đã thanh toán và thời hạn trước khi ký. Thay đổi được hai bên ghi nhận bằng văn bản.</p>
+        <p>Điều khoản bổ sung: ....................................................................................................</p>
+        <p>......................................................................................................................................</p>
+        <p>Ngày ký: ........ / ........ / ................</p>
+    }
+    <div class="document-signatures"><div><strong>@(contract?"ĐẠI DIỆN BÊN BÁN":"NGƯỜI LẬP")</strong><p>(Ký và ghi rõ họ tên)</p></div><div><strong>@(contract?"BÊN MUA":"KHÁCH HÀNG")</strong><p>(Ký và ghi rõ họ tên)</p></div></div>
+    <footer>Biểu mẫu nội bộ / minh họa của AutoCar. @(contract?"Thông tin còn trống cần được bổ sung và đối chiếu trước khi ký.":"Không thay thế hóa đơn điện tử / hóa đơn GTGT.")</footer>
+</main>
+<script src="/js/print-document.js" asp-append-version="true"></script>
+</body>
+</html>

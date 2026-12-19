@@ -108,6 +108,41 @@ public record QuoteInput([Range(1,int.MaxValue)] int CarId,[Required,Phone] stri
 public record ReviewInput([Range(1,int.MaxValue)] int CarId,[Range(1,5)] int Rating,[Required,StringLength(2000)] string Comment);
 public record ContactInput([Required,StringLength(100)] string Name,[Required,EmailAddress] string Email,[Required,StringLength(2000)] string Message);
 public record PaymentInput([Range(typeof(decimal),"0.01","9999999999999999")] decimal Amount,[Required,StringLength(200)] string Reference);
+public class OrderTermsInput
+{
+    public DateTimeOffset? PaymentDueAt { get; set; }
+    public DateTimeOffset? DeliveryDueAt { get; set; }
+    [Range(0,120)] public int? WarrantyMonths { get; set; }
+    [Required] public string RowVersion { get; set; } = "";
+}
+public class OrderDocumentDto
+{
+    public int Id { get; set; }
+    public string Status { get; set; } = "";
+    public string PaymentStatus { get; set; } = "";
+    public decimal Total { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset? CompletedAt { get; set; }
+    public DateTimeOffset? PaymentDueAt { get; set; }
+    public DateTimeOffset? DeliveryDueAt { get; set; }
+    public int? WarrantyMonths { get; set; }
+    public DateTimeOffset? WarrantyEndsAt => CompletedAt.HasValue && WarrantyMonths.HasValue
+        ? CompletedAt.Value.AddMonths(WarrantyMonths.Value) : null;
+    public string Customer { get; set; } = "";
+    public string? Email { get; set; }
+    public string? Phone { get; set; }
+    public string? Address { get; set; }
+    public string? Note { get; set; }
+    public string RowVersion { get; set; } = "";
+    public List<OrderDocumentItemDto> Items { get; set; } = [];
+    public List<OrderDocumentPaymentDto> Payments { get; set; } = [];
+    public decimal Paid => Payments.Sum(x => x.Amount);
+    public decimal Remaining => Math.Max(0, Total - Paid);
+    public string InvoiceNumber => $"HD-{Id:D6}";
+    public string ContractNumber => $"HDMX-{Id:D6}";
+}
+public record OrderDocumentItemDto(string Code,string Name,int Year,int Quantity,decimal UnitPrice);
+public record OrderDocumentPaymentDto(decimal Amount,string Reference,DateTimeOffset At);
 public record UserAdminInput([Required] string Role,bool Locked);
 public class DashboardDto
 {

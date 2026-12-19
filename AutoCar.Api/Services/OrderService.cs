@@ -6,6 +6,17 @@ using Microsoft.EntityFrameworkCore;
 namespace AutoCar.Api.Services;
 public static class OrderRules
 {
+    public static void ValidateTerms(Order order,OrderTermsInput input)
+    {
+        if(order.Status is not ("Pending" or "Confirmed"))
+            throw new BusinessException(409,"Chỉ cập nhật thời hạn của đơn đang chờ hoặc đã xác nhận.");
+        if(input.WarrantyMonths is <0 or >120)
+            throw new BusinessException(400,"Thời hạn bảo hành phải từ 0 đến 120 tháng.");
+        if(input.PaymentDueAt<order.CreatedAt||input.DeliveryDueAt<order.CreatedAt)
+            throw new BusinessException(400,"Thời hạn không được trước ngày tạo đơn.");
+        if(input.PaymentDueAt.HasValue&&input.DeliveryDueAt.HasValue&&input.PaymentDueAt>input.DeliveryDueAt)
+            throw new BusinessException(400,"Hạn thanh toán không được sau ngày giao xe dự kiến.");
+    }
     public static bool CanTransition(string from,string to)=> (from,to) is
         ("Pending","Confirmed") or ("Pending","Cancelled") or ("Pending","Rejected") or
         ("Confirmed","Completed") or ("Confirmed","Cancelled");
@@ -13,6 +24,26 @@ public static class OrderRules
 }
 public class OrderService(AppDbContext db)
 {
+    public async Task UpdateTerms(int id,OrderTermsInput input,string actor)
+    {
+        var o=await db.Orders.SingleOrDefaultAsync(x=>x.Id==id)
+            ??throw new BusinessException(404,"Đơn không tồn tại.");
+        OrderRules.ValidateTerms(o,input);
+        byte[] version;
+        try { version=Convert.FromBase64String(input.RowVersion); }
+        catch(FormatException) { throw new BusinessException(400,"Phiên bản đơn không hợp lệ."); }
+        if(version.Length==0||!version.SequenceEqual(o.RowVersion))
+            throw new BusinessException(409,"Đơn đã thay đổi. Vui lòng tải lại trước khi lưu thời hạn.");
+        db.Entry(o).Property(x=>x.RowVersion).OriginalValue=version;
+        o.PaymentDueAt=input.PaymentDueAt?.ToUniversalTime();
+        o.DeliveryDueAt=input.DeliveryDueAt?.ToUniversalTime();
+        o.WarrantyMonths=input.WarrantyMonths;
+        static string Day(DateTimeOffset? value)=>value?.ToOffset(TimeSpan.FromHours(7)).ToString("dd/MM/yyyy")??"Chưa thỏa thuận";
+        o.History.Add(new(){ActorId=actor,Status=o.Status,Note=$"Cập nhật thời hạn: thanh toán {Day(o.PaymentDueAt)}; giao xe {Day(o.DeliveryDueAt)}; bảo hành {(o.WarrantyMonths.HasValue?o.WarrantyMonths+" tháng":"Chưa thỏa thuận")}."});
+        db.Notifications.Add(new(){UserId=o.UserId,Message=$"Đơn #{id}: đã cập nhật thời hạn thanh toán, giao xe và bảo hành. Xem tại Hóa đơn & hợp đồng."});
+        db.AuditLogs.Add(new(){ActorId=actor,Action="OrderTerms",Resource=$"Order/{id}"});
+        await db.SaveChangesAsync();
+    }
     public async Task<Order> Create(string uid,OrderInput i)
     {
         var c=await db.CarVariants.Include(x=>x.Inventory).Include(x=>x.CarModel.Brand).SingleOrDefaultAsync(x=>x.Id==i.CarId&&x.IsVisible&&x.CarModel.Brand.IsActive)??throw new BusinessException(404,"Xe không tồn tại.");

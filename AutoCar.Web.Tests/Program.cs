@@ -62,6 +62,7 @@ foreach (var test in new[] { "missing-model", "offline", "empty-response" }) {
     if (!pass) failed++;
 }
 failed += await UploadGatewayChecks.Run();
+failed += await DocumentChecks.Run();
 Environment.ExitCode = failed == 0 ? 0 : 1;
 
 static ChatController Create(HttpMessageHandler provider, string name = "OpenAI")

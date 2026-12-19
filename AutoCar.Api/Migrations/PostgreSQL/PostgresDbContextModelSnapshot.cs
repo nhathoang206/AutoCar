@@ -490,9 +490,15 @@ namespace AutoCar.Api.Migrations.PostgreSQL
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<DateTimeOffset?>("DeliveryDueAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("Note")
                         .HasColumnType("text")
                         .UseCollation("und-x-icu");
+
+                    b.Property<DateTimeOffset?>("PaymentDueAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("PaymentStatus")
                         .IsRequired()
@@ -519,6 +525,9 @@ namespace AutoCar.Api.Migrations.PostgreSQL
                         .IsRequired()
                         .HasColumnType("character varying(450)")
                         .UseCollation("und-x-icu");
+
+                    b.Property<int?>("WarrantyMonths")
+                        .HasColumnType("integer");
 
                     b.HasKey("Id");
 

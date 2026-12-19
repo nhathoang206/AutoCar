@@ -86,6 +86,9 @@ public class Order : Entity
     public string? Note { get; set; }
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
     public DateTimeOffset? CompletedAt { get; set; }
+    public DateTimeOffset? PaymentDueAt { get; set; }
+    public DateTimeOffset? DeliveryDueAt { get; set; }
+    [Range(0,120)] public int? WarrantyMonths { get; set; }
     [Timestamp] public byte[] RowVersion { get; set; } = [];
     public List<OrderItem> Items { get; set; } = [];
     public List<OrderHistory> History { get; set; } = [];

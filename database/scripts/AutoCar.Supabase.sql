@@ -698,3 +698,36 @@ BEGIN
     END IF;
 END $EF$;
 COMMIT;
+
+START TRANSACTION;
+
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM autocar."__EFMigrationsHistory" WHERE "MigrationId" = '20261219172226_OrderDocumentTerms') THEN
+    ALTER TABLE autocar."Orders" ADD "DeliveryDueAt" timestamp with time zone;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM autocar."__EFMigrationsHistory" WHERE "MigrationId" = '20261219172226_OrderDocumentTerms') THEN
+    ALTER TABLE autocar."Orders" ADD "PaymentDueAt" timestamp with time zone;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM autocar."__EFMigrationsHistory" WHERE "MigrationId" = '20261219172226_OrderDocumentTerms') THEN
+    ALTER TABLE autocar."Orders" ADD "WarrantyMonths" integer;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM autocar."__EFMigrationsHistory" WHERE "MigrationId" = '20261219172226_OrderDocumentTerms') THEN
+    INSERT INTO autocar."__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+    VALUES ('20261219172226_OrderDocumentTerms', '8.0.31');
+    END IF;
+END $EF$;
+COMMIT;

@@ -49,7 +49,7 @@ public class PostgresRuntimeTests
         await using var db=new PostgresDbContext(options.Options);
         await db.Database.MigrateAsync();
         await db.Database.MigrateAsync();
-        Assert.Single(await db.Database.GetAppliedMigrationsAsync());
+        Assert.Equal(db.Database.GetMigrations(),await db.Database.GetAppliedMigrationsAsync());
         Assert.Empty(await db.Database.GetPendingMigrationsAsync());
 
         // Two operator sessions must not hold the maintenance lock at the same time.
