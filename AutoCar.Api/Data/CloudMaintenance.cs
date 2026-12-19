@@ -13,7 +13,7 @@ public static class CloudMaintenance
     public static async Task Run(IServiceProvider services, IConfiguration config, string[] args, IHostEnvironment environment)
     {
         var commands = args.Where(x => x.StartsWith("--cloud-", StringComparison.Ordinal)).ToArray();
-        if (commands.Length != 1 || !new[] { "--cloud-migrate", "--cloud-seed", "--cloud-import-plan", "--cloud-import", "--cloud-verify", "--cloud-images-plan", "--cloud-images" }.Contains(commands[0]))
+        if (commands.Length != 1 || !new[] { "--cloud-migrate", "--cloud-migrate-mirror", "--cloud-seed", "--cloud-import-plan", "--cloud-import", "--cloud-verify", "--cloud-images-plan", "--cloud-images" }.Contains(commands[0]))
             throw new CloudOperationException("Choose one documented --cloud-* maintenance command.");
         if (!DatabaseConfiguration.IsPostgres(config) || !config.GetValue<bool>("Cloud:MaintenanceEnabled"))
             throw new CloudOperationException("Cloud maintenance requires Database:Provider=PostgreSQL and Cloud:MaintenanceEnabled=true on the designated operator process.");
@@ -37,7 +37,22 @@ public static class CloudMaintenance
                 case "--cloud-migrate":
                     // Forward migration only. Never EnsureDeleted, EnsureCreated or a target downgrade.
                     await db.Database.MigrateAsync();
+                    await OrderDocumentRecords.BackfillMissing(db);
                     Console.WriteLine("Cloud schema is up to date. No demo data was seeded.");
+                    Console.WriteLine($"Orders: {await db.Orders.CountAsync()}; invoices: {await db.Invoices.CountAsync()}; contracts: {await db.PurchaseContracts.CountAsync()}; invoice items: {await db.InvoiceItems.CountAsync()}; contract items: {await db.PurchaseContractItems.CountAsync()}.");
+                    break;
+                case "--cloud-migrate-mirror":
+                    var mirror=CatalogMirrorSettings.Read(config);
+                    if(!mirror.Enabled)throw new CloudOperationException("Enable the explicitly configured SQL Server mirror before migrating its schema.");
+                    if((await db.Database.GetPendingMigrationsAsync()).Any())
+                        throw new CloudOperationException("Apply --cloud-migrate to the primary database before updating the SQL Server mirror.");
+                    await using(var target=new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(mirror.ConnectionString).Options))
+                    {
+                        await target.Database.MigrateAsync();
+                        var result=await SqlServerCatalogMirror.Synchronize(target,token=>CatalogMirrorSnapshot.Capture(db,token));
+                        if(result==null)throw new CloudOperationException("Another mirror worker is active. Retry this maintenance command after it finishes.");
+                        Console.WriteLine($"SQL Server mirror updated. Invoices: {await target.Invoices.CountAsync()}; contracts: {await target.PurchaseContracts.CountAsync()}; invoice items: {await target.InvoiceItems.CountAsync()}; contract items: {await target.PurchaseContractItems.CountAsync()}.");
+                    }
                     break;
                 case "--cloud-seed":
                     await Seed(scope.ServiceProvider, config, db);

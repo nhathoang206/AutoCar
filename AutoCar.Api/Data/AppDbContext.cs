@@ -20,6 +20,10 @@ public class AppDbContext : DbContext
     public DbSet<Order> Orders => Set<Order>();
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
     public DbSet<OrderHistory> OrderHistories => Set<OrderHistory>();
+    public DbSet<Invoice> Invoices => Set<Invoice>();
+    public DbSet<InvoiceItem> InvoiceItems => Set<InvoiceItem>();
+    public DbSet<PurchaseContract> PurchaseContracts => Set<PurchaseContract>();
+    public DbSet<PurchaseContractItem> PurchaseContractItems => Set<PurchaseContractItem>();
     public DbSet<TestDriveBooking> TestDriveBookings => Set<TestDriveBooking>();
     public DbSet<QuoteRequest> QuoteRequests => Set<QuoteRequest>();
     public DbSet<Payment> Payments => Set<Payment>();
@@ -70,6 +74,17 @@ public class AppDbContext : DbContext
         b.Entity<RefreshSession>().Property(x=>x.TokenHash).HasMaxLength(64);
         b.Entity<RefreshSession>().HasIndex(x=>x.TokenHash).IsUnique();
         b.Entity<Order>().HasIndex(x=>new {x.Status,x.CreatedAt});
+        // Shared source IDs keep document records stable across SQL Server / Supabase mirrors.
+        b.Entity<Invoice>().Property(x=>x.Id).ValueGeneratedNever();
+        b.Entity<PurchaseContract>().Property(x=>x.Id).ValueGeneratedNever();
+        b.Entity<InvoiceItem>().Property(x=>x.Id).ValueGeneratedNever();
+        b.Entity<PurchaseContractItem>().Property(x=>x.Id).ValueGeneratedNever();
+        b.Entity<Invoice>().HasOne(x=>x.Order).WithOne().HasForeignKey<Invoice>(x=>x.OrderId);
+        b.Entity<PurchaseContract>().HasOne(x=>x.Order).WithOne().HasForeignKey<PurchaseContract>(x=>x.OrderId);
+        b.Entity<Invoice>().HasIndex(x=>x.Number).IsUnique();
+        b.Entity<PurchaseContract>().HasIndex(x=>x.Number).IsUnique();
+        b.Entity<Invoice>().ToTable(t=>t.HasCheckConstraint("CK_Invoice_Total",$"{Column("Total")} >= 0 AND {Column("PaidAmount")} >= 0"));
+        b.Entity<PurchaseContract>().ToTable(t=>t.HasCheckConstraint("CK_Contract_Warranty",$"{Column("WarrantyMonths")} IS NULL OR {Column("WarrantyMonths")} BETWEEN 0 AND 120"));
         b.Entity<TestDriveBooking>().HasIndex(x=>new {x.AssignedSalesId,x.ScheduledAt});
         foreach(var type in b.Model.GetEntityTypes())
         {

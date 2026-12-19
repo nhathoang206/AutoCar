@@ -15,7 +15,8 @@ public class DocumentsController(AutoCarClient api) : Controller
         if(kind is not ("hoa-don" or "hop-dong"))return NotFound();
         try
         {
-            var document=await api.Get<OrderDocumentDto>($"orders/{id}/documents");
+            var resource=kind=="hop-dong"?"contract":"invoice";
+            var document=await api.Get<OrderDocumentDto>($"orders/{id}/{resource}");
             ViewBag.IsContract=kind=="hop-dong";
             return View(document);
         }

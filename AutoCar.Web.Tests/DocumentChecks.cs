@@ -33,7 +33,7 @@ internal static class DocumentChecks
         var context=new DefaultHttpContext();
         var vault=new SessionVault();
         var api=new AutoCarClient(new HttpClient(new Handler(request=> {
-            if(request.RequestUri!.AbsolutePath!="/api/orders/42/documents")throw new Exception("Wrong document API path");
+            if(request.RequestUri!.AbsolutePath is not ("/api/orders/42/invoice" or "/api/orders/42/contract"))throw new Exception("Wrong document API path");
             return new(HttpStatusCode.OK) { Content=new StringContent(JsonSerializer.Serialize(document,AutoCarClient.Json)) };
         })) { BaseAddress=new Uri("http://documents.test/") },new HttpContextAccessor { HttpContext=context },vault);
         var controller=new DocumentsController(api) { ControllerContext=new() { HttpContext=context } };

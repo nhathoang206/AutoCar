@@ -173,7 +173,7 @@ public class PostgresRuntimeTests
 
         await db.Database.OpenConnectionAsync();
         await using var security=new NpgsqlCommand("SELECT COUNT(*) FROM pg_tables WHERE schemaname='autocar' AND rowsecurity",(NpgsqlConnection)db.Database.GetDbConnection());
-        Assert.Equal(21L,await security.ExecuteScalarAsync());
+        Assert.Equal(25L,await security.ExecuteScalarAsync());
 
         // Exercise the same scalar copy path used by SqlDataReader with synthetic source rows.
         var sourceUser=new AppUser {Id="preserved-source-id",UserName="source@example.test",NormalizedUserName="SOURCE@EXAMPLE.TEST",Email="source@example.test",NormalizedEmail="SOURCE@EXAMPLE.TEST",PasswordHash=hash,SecurityStamp="source-security-stamp",ConcurrencyStamp="source-concurrency-stamp",FullName="Tài khoản nguồn",LockoutEnd=bookingDate};

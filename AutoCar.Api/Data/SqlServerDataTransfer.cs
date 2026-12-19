@@ -97,7 +97,7 @@ public static class SqlServerDataTransfer
 
     public static async Task AdvanceSequence(IEntityType entity,NpgsqlConnection connection,NpgsqlTransaction transaction)
     {
-        if(entity.FindProperty("Id")?.ClrType!=typeof(int))return;
+        if(entity.FindProperty("Id") is not { ClrType: var type, ValueGenerated: ValueGenerated.OnAdd }||type!=typeof(int))return;
         await using var sequence=new NpgsqlCommand($"SELECT setval(pg_get_serial_sequence(@table, 'Id'), COALESCE((SELECT MAX(\"Id\") FROM {Table(entity)}), 1), EXISTS(SELECT 1 FROM {Table(entity)}))",connection,transaction);
         sequence.Parameters.AddWithValue("table",Table(entity));
         await sequence.ExecuteScalarAsync();

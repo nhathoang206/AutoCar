@@ -13,6 +13,14 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 if(args.Contains("--scaffold-postgres")){Scaffolding.GeneratePostgres(Directory.GetCurrentDirectory(),args.Last()=="--scaffold-postgres"?"InitialPostgres":args.Last());return;}
 if(args.Contains("--scaffold")){Scaffolding.Generate(Directory.GetCurrentDirectory(),args.Last()=="--scaffold"?"InitialCreate":args.Last());return;}
+if(args.Contains("--documents-script"))
+{
+    using var db=new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlServer("Server=.;Database=AutoCarDB;Integrated Security=true").Options);
+    var script=db.GetService<IMigrator>().GenerateScript("20261219172208_OrderDocumentTerms",options:MigrationsSqlGenerationOptions.Idempotent);
+    Directory.CreateDirectory("database/scripts");
+    File.WriteAllText("database/scripts/AutoCar.SeparateOrderDocuments.sql","USE [AutoCarDB];\nGO\n"+script.TrimEnd()+"\n");
+    Console.WriteLine("Generated invoice/contract SQL Server upgrade script offline.");return;
+}
 if(args.Contains("--postgres-script"))
 {
     using var db=new PostgresDesignFactory().CreateDbContext([]);

@@ -41,6 +41,7 @@ public static class DevelopmentDatabase
         await db.Database.MigrateAsync();
         await using var transaction = await db.Database.BeginTransactionAsync();
         await SeedData.Run(services, config);
+        await AutoCar.Api.Services.OrderDocumentRecords.BackfillMissing(db);
         await ModelPhotoSeed.Run(db, webRoot);
         await transaction.CommitAsync();
     }

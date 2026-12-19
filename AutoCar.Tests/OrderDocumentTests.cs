@@ -87,12 +87,15 @@ public class OrderDocumentTests
                 await db.Database.MigrateAsync();
                 var old=await db.Orders.SingleAsync();
                 Assert.Null(old.PaymentDueAt);Assert.Null(old.DeliveryDueAt);Assert.Null(old.WarrantyMonths);
+                Assert.Equal(old.Id,(await db.Invoices.SingleAsync()).OrderId);
+                Assert.Equal("Khách mua xe",(await db.PurchaseContracts.SingleAsync()).CustomerName);
                 db.Users.AddRange(new AppUser { Id="admin",FullName="Admin" },new AppUser { Id="sales",FullName="Sales" });
-                var car=new CarVariant { Code="TEST",Name="Premium",Year=2026,Price=999,
+                var car=new CarVariant { Code="TEST",Name="Premium",Year=2026,Price=999,Inventory=new() { Stock=3 },
                     CarModel=new CarModel { Name="Model",Brand=new Brand { Name="Brand" } } };
                 var order=new Order { UserId="buyer",AssignedSalesId="sales",Total=200,
                     Items=[new() { CarVariant=car,Quantity=2,UnitPrice=100 }] };
                 db.Orders.Add(order);await db.SaveChangesAsync();orderId=order.Id;
+                await OrderDocumentRecords.Synchronize(db,order);await db.SaveChangesAsync();
             }
             string originalVersion;
             await using(var db=Open())
@@ -107,6 +110,12 @@ public class OrderDocumentTests
                 Assert.IsType<OkObjectResult>(await Controller(db,"sales","Sales").Documents(orderId));
                 Assert.IsType<OkObjectResult>(await Controller(db,"admin","Admin").Documents(orderId));
                 Assert.IsType<NotFoundResult>(await Controller(db,"admin","Admin").Documents(int.MaxValue));
+                (await db.Users.SingleAsync(x=>x.Id=="buyer")).FullName="Tên mới sau khi đặt xe";
+                (await db.CarVariants.SingleAsync()).Name="Phiên bản đổi tên";
+                await db.SaveChangesAsync();
+                var snapshot=Assert.IsType<OrderDocumentDto>(Assert.IsType<OkObjectResult>(await Controller(db,"buyer","Customer").Invoice(orderId)).Value);
+                Assert.Equal("Khách mua xe",snapshot.Customer);
+                Assert.Contains("Premium",Assert.Single(snapshot.Items).Name);
             }
             var payment=DateTimeOffset.UtcNow.AddDays(10).ToOffset(TimeSpan.FromHours(7));
             await using(var db=Open())
@@ -115,11 +124,31 @@ public class OrderDocumentTests
             {
                 var document=Assert.IsType<OrderDocumentDto>(Assert.IsType<OkObjectResult>(await Controller(db,"buyer","Customer").Documents(orderId)).Value);
                 Assert.Equal(payment,document.PaymentDueAt);Assert.Equal(36,document.WarrantyMonths);
+                Assert.Equal(payment,(await db.PurchaseContracts.SingleAsync(x=>x.OrderId==orderId)).PaymentDueAt);
                 Assert.NotEqual(originalVersion,document.RowVersion);
                 Assert.Single(await db.OrderHistories.Where(x=>x.OrderId==orderId).ToListAsync());
                 Assert.Single(await db.AuditLogs.Where(x=>x.Action=="OrderTerms").ToListAsync());
                 Assert.Single(await db.Notifications.Where(x=>x.UserId=="buyer").ToListAsync());
                 Assert.Equal(409,(await Assert.ThrowsAsync<BusinessException>(()=>new OrderService(db).UpdateTerms(orderId,new() { RowVersion=originalVersion },"admin"))).Status);
+            }
+            await using(var db=Open())await new OrderService(db).Change(orderId,new("Confirmed",null,null),"admin",true);
+            await using(var db=Open())await new OrderService(db).Pay(orderId,new(50,"DOCUMENT-DEPOSIT"),"admin");
+            await using(var db=Open())
+            {
+                var invoice=await db.Invoices.SingleAsync(x=>x.OrderId==orderId);
+                Assert.Equal(50,invoice.PaidAmount);Assert.Equal("Partial",invoice.PaymentStatus);
+            }
+            await using(var db=Open())await new OrderService(db).Pay(orderId,new(150,"DOCUMENT-BALANCE"),"admin");
+            await using(var db=Open())await new OrderService(db).Change(orderId,new("Completed",null,null),"admin",true);
+            await using(var db=Open())
+            {
+                var contract=await db.PurchaseContracts.SingleAsync(x=>x.OrderId==orderId);
+                Assert.Equal("Completed",contract.Status);
+                Assert.Equal(contract.CompletedAt!.Value.AddMonths(36),contract.WarrantyEndsAt);
+                Assert.Equal(200,(await db.Invoices.SingleAsync(x=>x.OrderId==orderId)).PaidAmount);
+                await OrderDocumentRecords.BackfillMissing(db);await OrderDocumentRecords.BackfillMissing(db);
+                Assert.Equal(2,await db.Invoices.CountAsync());Assert.Equal(2,await db.PurchaseContracts.CountAsync());
+                Assert.Single(await db.InvoiceItems.ToListAsync());Assert.Single(await db.PurchaseContractItems.ToListAsync());
             }
         }
         finally

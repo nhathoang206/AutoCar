@@ -731,3 +731,196 @@ BEGIN
     END IF;
 END $EF$;
 COMMIT;
+
+START TRANSACTION;
+
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM autocar."__EFMigrationsHistory" WHERE "MigrationId" = '20261219174502_SeparateOrderDocuments') THEN
+    CREATE TABLE autocar."Invoices" (
+        "Id" integer NOT NULL,
+        "OrderId" integer NOT NULL,
+        "Number" character varying(32) COLLATE "und-x-icu" NOT NULL,
+        "CreatedAt" timestamp with time zone NOT NULL,
+        "CustomerName" character varying(100) COLLATE "und-x-icu" NOT NULL,
+        "CustomerEmail" character varying(256) COLLATE "und-x-icu",
+        "CustomerPhone" text COLLATE "und-x-icu",
+        "CustomerAddress" character varying(300) COLLATE "und-x-icu",
+        "Total" numeric(18,2) NOT NULL,
+        "PaidAmount" numeric(18,2) NOT NULL,
+        "OrderStatus" character varying(32) COLLATE "und-x-icu" NOT NULL,
+        "PaymentStatus" character varying(32) COLLATE "und-x-icu" NOT NULL,
+        "Note" text COLLATE "und-x-icu",
+        CONSTRAINT "PK_Invoices" PRIMARY KEY ("Id"),
+        CONSTRAINT "CK_Invoice_Total" CHECK ("Total" >= 0 AND "PaidAmount" >= 0),
+        CONSTRAINT "FK_Invoices_Orders_OrderId" FOREIGN KEY ("OrderId") REFERENCES autocar."Orders" ("Id") ON DELETE RESTRICT
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM autocar."__EFMigrationsHistory" WHERE "MigrationId" = '20261219174502_SeparateOrderDocuments') THEN
+    CREATE TABLE autocar."PurchaseContracts" (
+        "Id" integer NOT NULL,
+        "OrderId" integer NOT NULL,
+        "Number" character varying(32) COLLATE "und-x-icu" NOT NULL,
+        "CreatedAt" timestamp with time zone NOT NULL,
+        "CustomerName" character varying(100) COLLATE "und-x-icu" NOT NULL,
+        "CustomerEmail" character varying(256) COLLATE "und-x-icu",
+        "CustomerPhone" text COLLATE "und-x-icu",
+        "CustomerAddress" character varying(300) COLLATE "und-x-icu",
+        "Total" numeric(18,2) NOT NULL,
+        "Status" character varying(32) COLLATE "und-x-icu" NOT NULL,
+        "PaymentDueAt" timestamp with time zone,
+        "DeliveryDueAt" timestamp with time zone,
+        "WarrantyMonths" integer,
+        "CompletedAt" timestamp with time zone,
+        "WarrantyEndsAt" timestamp with time zone,
+        "Note" text COLLATE "und-x-icu",
+        CONSTRAINT "PK_PurchaseContracts" PRIMARY KEY ("Id"),
+        CONSTRAINT "CK_Contract_Warranty" CHECK ("WarrantyMonths" IS NULL OR "WarrantyMonths" BETWEEN 0 AND 120),
+        CONSTRAINT "FK_PurchaseContracts_Orders_OrderId" FOREIGN KEY ("OrderId") REFERENCES autocar."Orders" ("Id") ON DELETE RESTRICT
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM autocar."__EFMigrationsHistory" WHERE "MigrationId" = '20261219174502_SeparateOrderDocuments') THEN
+    CREATE TABLE autocar."InvoiceItems" (
+        "Id" integer NOT NULL,
+        "InvoiceId" integer NOT NULL,
+        "Code" character varying(50) COLLATE "und-x-icu" NOT NULL,
+        "Name" character varying(320) COLLATE "und-x-icu" NOT NULL,
+        "Year" integer NOT NULL,
+        "Quantity" integer NOT NULL,
+        "UnitPrice" numeric(18,2) NOT NULL,
+        CONSTRAINT "PK_InvoiceItems" PRIMARY KEY ("Id"),
+        CONSTRAINT "FK_InvoiceItems_Invoices_InvoiceId" FOREIGN KEY ("InvoiceId") REFERENCES autocar."Invoices" ("Id") ON DELETE RESTRICT
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM autocar."__EFMigrationsHistory" WHERE "MigrationId" = '20261219174502_SeparateOrderDocuments') THEN
+    CREATE TABLE autocar."PurchaseContractItems" (
+        "Id" integer NOT NULL,
+        "PurchaseContractId" integer NOT NULL,
+        "Code" character varying(50) COLLATE "und-x-icu" NOT NULL,
+        "Name" character varying(320) COLLATE "und-x-icu" NOT NULL,
+        "Year" integer NOT NULL,
+        "Quantity" integer NOT NULL,
+        "UnitPrice" numeric(18,2) NOT NULL,
+        CONSTRAINT "PK_PurchaseContractItems" PRIMARY KEY ("Id"),
+        CONSTRAINT "FK_PurchaseContractItems_PurchaseContracts_PurchaseContractId" FOREIGN KEY ("PurchaseContractId") REFERENCES autocar."PurchaseContracts" ("Id") ON DELETE RESTRICT
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM autocar."__EFMigrationsHistory" WHERE "MigrationId" = '20261219174502_SeparateOrderDocuments') THEN
+    CREATE INDEX "IX_InvoiceItems_InvoiceId" ON autocar."InvoiceItems" ("InvoiceId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM autocar."__EFMigrationsHistory" WHERE "MigrationId" = '20261219174502_SeparateOrderDocuments') THEN
+    CREATE UNIQUE INDEX "IX_Invoices_Number" ON autocar."Invoices" ("Number");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM autocar."__EFMigrationsHistory" WHERE "MigrationId" = '20261219174502_SeparateOrderDocuments') THEN
+    CREATE UNIQUE INDEX "IX_Invoices_OrderId" ON autocar."Invoices" ("OrderId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM autocar."__EFMigrationsHistory" WHERE "MigrationId" = '20261219174502_SeparateOrderDocuments') THEN
+    CREATE INDEX "IX_PurchaseContractItems_PurchaseContractId" ON autocar."PurchaseContractItems" ("PurchaseContractId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM autocar."__EFMigrationsHistory" WHERE "MigrationId" = '20261219174502_SeparateOrderDocuments') THEN
+    CREATE UNIQUE INDEX "IX_PurchaseContracts_Number" ON autocar."PurchaseContracts" ("Number");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM autocar."__EFMigrationsHistory" WHERE "MigrationId" = '20261219174502_SeparateOrderDocuments') THEN
+    CREATE UNIQUE INDEX "IX_PurchaseContracts_OrderId" ON autocar."PurchaseContracts" ("OrderId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM autocar."__EFMigrationsHistory" WHERE "MigrationId" = '20261219174502_SeparateOrderDocuments') THEN
+    INSERT INTO autocar."Invoices" ("Id","OrderId","Number","CreatedAt","CustomerName","CustomerEmail","CustomerPhone","CustomerAddress","Total","PaidAmount","OrderStatus","PaymentStatus","Note")
+    SELECT o."Id",o."Id",'HD-' || lpad(o."Id"::text,greatest(6,length(o."Id"::text)),'0'),o."CreatedAt",u."FullName",u."Email",u."PhoneNumber",u."Address",o."Total",
+        COALESCE((SELECT SUM(p."Amount") FROM autocar."Payments" p WHERE p."OrderId"=o."Id"),0),
+        o."Status",o."PaymentStatus",o."Note"
+    FROM autocar."Orders" o JOIN autocar."AspNetUsers" u ON u."Id"=o."UserId" WHERE NOT EXISTS (SELECT 1 FROM autocar."Invoices" d WHERE d."OrderId"=o."Id");
+
+    INSERT INTO autocar."PurchaseContracts" ("Id","OrderId","Number","CreatedAt","CustomerName","CustomerEmail","CustomerPhone","CustomerAddress","Total","Status","PaymentDueAt","DeliveryDueAt","WarrantyMonths","CompletedAt","WarrantyEndsAt","Note")
+    SELECT o."Id",o."Id",'HDMX-' || lpad(o."Id"::text,greatest(6,length(o."Id"::text)),'0'),o."CreatedAt",u."FullName",u."Email",u."PhoneNumber",u."Address",o."Total",o."Status",
+        o."PaymentDueAt",o."DeliveryDueAt",o."WarrantyMonths",o."CompletedAt",
+        CASE WHEN o."CompletedAt" IS NOT NULL AND o."WarrantyMonths" IS NOT NULL THEN o."CompletedAt" + make_interval(months => o."WarrantyMonths") ELSE NULL END,o."Note"
+    FROM autocar."Orders" o JOIN autocar."AspNetUsers" u ON u."Id"=o."UserId" WHERE NOT EXISTS (SELECT 1 FROM autocar."PurchaseContracts" d WHERE d."OrderId"=o."Id");
+    INSERT INTO autocar."InvoiceItems" ("Id","InvoiceId","Code","Name","Year","Quantity","UnitPrice")
+    SELECT i."Id",i."OrderId",v."Code",
+        b."Name" || ' ' || m."Name" || ' ' || v."Name",
+        v."Year",i."Quantity",i."UnitPrice"
+    FROM autocar."OrderItems" i JOIN autocar."CarVariants" v ON v."Id"=i."CarVariantId"
+    JOIN autocar."CarModels" m ON m."Id"=v."CarModelId"
+    JOIN autocar."Brands" b ON b."Id"=m."BrandId"
+    WHERE NOT EXISTS (SELECT 1 FROM autocar."InvoiceItems" d WHERE d."Id"=i."Id");
+    INSERT INTO autocar."PurchaseContractItems" ("Id","PurchaseContractId","Code","Name","Year","Quantity","UnitPrice")
+    SELECT i."Id",i."OrderId",v."Code",
+        b."Name" || ' ' || m."Name" || ' ' || v."Name",
+        v."Year",i."Quantity",i."UnitPrice"
+    FROM autocar."OrderItems" i JOIN autocar."CarVariants" v ON v."Id"=i."CarVariantId"
+    JOIN autocar."CarModels" m ON m."Id"=v."CarModelId"
+    JOIN autocar."Brands" b ON b."Id"=m."BrandId"
+    WHERE NOT EXISTS (SELECT 1 FROM autocar."PurchaseContractItems" d WHERE d."Id"=i."Id");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM autocar."__EFMigrationsHistory" WHERE "MigrationId" = '20261219174502_SeparateOrderDocuments') THEN
+    ALTER TABLE autocar."Invoices" ENABLE ROW LEVEL SECURITY;
+    ALTER TABLE autocar."InvoiceItems" ENABLE ROW LEVEL SECURITY;
+    ALTER TABLE autocar."PurchaseContracts" ENABLE ROW LEVEL SECURITY;
+    ALTER TABLE autocar."PurchaseContractItems" ENABLE ROW LEVEL SECURITY;
+    REVOKE ALL ON autocar."Invoices",autocar."InvoiceItems",autocar."PurchaseContracts",autocar."PurchaseContractItems" FROM PUBLIC;
+    DO $security$
+    DECLARE role_name text;
+    BEGIN
+        FOREACH role_name IN ARRAY ARRAY['anon','authenticated'] LOOP
+            IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname=role_name) THEN
+                EXECUTE format('REVOKE ALL ON autocar."Invoices",autocar."InvoiceItems",autocar."PurchaseContracts",autocar."PurchaseContractItems" FROM %I',role_name);
+            END IF;
+        END LOOP;
+    END;
+    $security$;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM autocar."__EFMigrationsHistory" WHERE "MigrationId" = '20261219174502_SeparateOrderDocuments') THEN
+    INSERT INTO autocar."__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+    VALUES ('20261219174502_SeparateOrderDocuments', '8.0.31');
+    END IF;
+END $EF$;
+COMMIT;

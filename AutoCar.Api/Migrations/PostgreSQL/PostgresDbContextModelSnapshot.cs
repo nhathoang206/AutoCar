@@ -441,6 +441,118 @@ namespace AutoCar.Api.Migrations.PostgreSQL
                     b.ToTable("Favorites", "autocar");
                 });
 
+            modelBuilder.Entity("AutoCar.Api.Models.Invoice", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CustomerAddress")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .UseCollation("und-x-icu");
+
+                    b.Property<string>("CustomerEmail")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .UseCollation("und-x-icu");
+
+                    b.Property<string>("CustomerName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .UseCollation("und-x-icu");
+
+                    b.Property<string>("CustomerPhone")
+                        .HasColumnType("text")
+                        .UseCollation("und-x-icu");
+
+                    b.Property<string>("Note")
+                        .HasColumnType("text")
+                        .UseCollation("und-x-icu");
+
+                    b.Property<string>("Number")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .UseCollation("und-x-icu");
+
+                    b.Property<int>("OrderId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("OrderStatus")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .UseCollation("und-x-icu");
+
+                    b.Property<decimal>("PaidAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<string>("PaymentStatus")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .UseCollation("und-x-icu");
+
+                    b.Property<decimal>("Total")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Number")
+                        .IsUnique();
+
+                    b.HasIndex("OrderId")
+                        .IsUnique();
+
+                    b.ToTable("Invoices", "autocar", t =>
+                        {
+                            t.HasCheckConstraint("CK_Invoice_Total", "\"Total\" >= 0 AND \"PaidAmount\" >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("AutoCar.Api.Models.InvoiceItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .UseCollation("und-x-icu");
+
+                    b.Property<int>("InvoiceId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(320)
+                        .HasColumnType("character varying(320)")
+                        .UseCollation("und-x-icu");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("UnitPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<int>("Year")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InvoiceId");
+
+                    b.ToTable("InvoiceItems", "autocar");
+                });
+
             modelBuilder.Entity("AutoCar.Api.Models.Notification", b =>
                 {
                     b.Property<int>("Id")
@@ -683,6 +795,123 @@ namespace AutoCar.Api.Migrations.PostgreSQL
                     b.HasKey("Id");
 
                     b.ToTable("Promotions", "autocar");
+                });
+
+            modelBuilder.Entity("AutoCar.Api.Models.PurchaseContract", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CustomerAddress")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .UseCollation("und-x-icu");
+
+                    b.Property<string>("CustomerEmail")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .UseCollation("und-x-icu");
+
+                    b.Property<string>("CustomerName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .UseCollation("und-x-icu");
+
+                    b.Property<string>("CustomerPhone")
+                        .HasColumnType("text")
+                        .UseCollation("und-x-icu");
+
+                    b.Property<DateTimeOffset?>("DeliveryDueAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Note")
+                        .HasColumnType("text")
+                        .UseCollation("und-x-icu");
+
+                    b.Property<string>("Number")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .UseCollation("und-x-icu");
+
+                    b.Property<int>("OrderId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset?>("PaymentDueAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .UseCollation("und-x-icu");
+
+                    b.Property<decimal>("Total")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<DateTimeOffset?>("WarrantyEndsAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("WarrantyMonths")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Number")
+                        .IsUnique();
+
+                    b.HasIndex("OrderId")
+                        .IsUnique();
+
+                    b.ToTable("PurchaseContracts", "autocar", t =>
+                        {
+                            t.HasCheckConstraint("CK_Contract_Warranty", "\"WarrantyMonths\" IS NULL OR \"WarrantyMonths\" BETWEEN 0 AND 120");
+                        });
+                });
+
+            modelBuilder.Entity("AutoCar.Api.Models.PurchaseContractItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .UseCollation("und-x-icu");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(320)
+                        .HasColumnType("character varying(320)")
+                        .UseCollation("und-x-icu");
+
+                    b.Property<int>("PurchaseContractId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("UnitPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<int>("Year")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PurchaseContractId");
+
+                    b.ToTable("PurchaseContractItems", "autocar");
                 });
 
             modelBuilder.Entity("AutoCar.Api.Models.QuoteRequest", b =>
@@ -986,6 +1215,28 @@ namespace AutoCar.Api.Migrations.PostgreSQL
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("AutoCar.Api.Models.Invoice", b =>
+                {
+                    b.HasOne("AutoCar.Api.Models.Order", "Order")
+                        .WithOne()
+                        .HasForeignKey("AutoCar.Api.Models.Invoice", "OrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Order");
+                });
+
+            modelBuilder.Entity("AutoCar.Api.Models.InvoiceItem", b =>
+                {
+                    b.HasOne("AutoCar.Api.Models.Invoice", "Invoice")
+                        .WithMany("Items")
+                        .HasForeignKey("InvoiceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Invoice");
+                });
+
             modelBuilder.Entity("AutoCar.Api.Models.Notification", b =>
                 {
                     b.HasOne("AutoCar.Api.Models.AppUser", "User")
@@ -1070,6 +1321,28 @@ namespace AutoCar.Api.Migrations.PostgreSQL
                     b.Navigation("ConfirmedBy");
 
                     b.Navigation("Order");
+                });
+
+            modelBuilder.Entity("AutoCar.Api.Models.PurchaseContract", b =>
+                {
+                    b.HasOne("AutoCar.Api.Models.Order", "Order")
+                        .WithOne()
+                        .HasForeignKey("AutoCar.Api.Models.PurchaseContract", "OrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Order");
+                });
+
+            modelBuilder.Entity("AutoCar.Api.Models.PurchaseContractItem", b =>
+                {
+                    b.HasOne("AutoCar.Api.Models.PurchaseContract", "PurchaseContract")
+                        .WithMany("Items")
+                        .HasForeignKey("PurchaseContractId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("PurchaseContract");
                 });
 
             modelBuilder.Entity("AutoCar.Api.Models.QuoteRequest", b =>
@@ -1187,6 +1460,11 @@ namespace AutoCar.Api.Migrations.PostgreSQL
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("AutoCar.Api.Models.Invoice", b =>
+                {
+                    b.Navigation("Items");
+                });
+
             modelBuilder.Entity("AutoCar.Api.Models.Order", b =>
                 {
                     b.Navigation("History");
@@ -1194,6 +1472,11 @@ namespace AutoCar.Api.Migrations.PostgreSQL
                     b.Navigation("Items");
 
                     b.Navigation("Payments");
+                });
+
+            modelBuilder.Entity("AutoCar.Api.Models.PurchaseContract", b =>
+                {
+                    b.Navigation("Items");
                 });
 #pragma warning restore 612, 618
         }

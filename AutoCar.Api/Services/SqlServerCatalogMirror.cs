@@ -48,6 +48,10 @@ public sealed record CatalogMirrorSnapshot(
     public IReadOnlyList<OrderItem> OrderItems { get; init; } = [];
     public IReadOnlyList<OrderHistory> OrderHistories { get; init; } = [];
     public IReadOnlyList<Payment> Payments { get; init; } = [];
+    public IReadOnlyList<Invoice> Invoices { get; init; } = [];
+    public IReadOnlyList<InvoiceItem> InvoiceItems { get; init; } = [];
+    public IReadOnlyList<PurchaseContract> PurchaseContracts { get; init; } = [];
+    public IReadOnlyList<PurchaseContractItem> PurchaseContractItems { get; init; } = [];
 
     public static async Task<CatalogMirrorSnapshot> Capture(AppDbContext source, CancellationToken token)
     {
@@ -71,6 +75,10 @@ public sealed record CatalogMirrorSnapshot(
             OrderItems = await source.OrderItems.AsNoTracking().ToListAsync(token),
             OrderHistories = histories,
             Payments = payments,
+            Invoices = await source.Invoices.AsNoTracking().ToListAsync(token),
+            InvoiceItems = await source.InvoiceItems.AsNoTracking().ToListAsync(token),
+            PurchaseContracts = await source.PurchaseContracts.AsNoTracking().ToListAsync(token),
+            PurchaseContractItems = await source.PurchaseContractItems.AsNoTracking().ToListAsync(token),
             // Only IDs and names are needed for the foreign keys and SSMS reports.
             Users = await source.Users.AsNoTracking().Where(x => userIds.Contains(x.Id))
                 .Select(x => new AppUser { Id = x.Id, FullName = x.FullName, SecurityStamp = null }).ToListAsync(token)
@@ -124,6 +132,10 @@ public static class SqlServerCatalogMirror
         changed += await Merge(target, snapshot.OrderItems, token);
         changed += await Merge(target, snapshot.OrderHistories, token);
         changed += await Merge(target, snapshot.Payments, token);
+        changed += await Merge(target, snapshot.Invoices, token);
+        changed += await Merge(target, snapshot.InvoiceItems, token);
+        changed += await Merge(target, snapshot.PurchaseContracts, token);
+        changed += await Merge(target, snapshot.PurchaseContractItems, token);
         await transaction.CommitAsync(token);
         return new(snapshot.Cars.Count, changed, snapshot.Orders.Count, snapshot.OrderHistories.Count, snapshot.Payments.Count);
     }

@@ -117,6 +117,8 @@ public class OrderTermsInput
 }
 public class OrderDocumentDto
 {
+    public int InvoiceId { get; set; }
+    public int PurchaseContractId { get; set; }
     public int Id { get; set; }
     public string Status { get; set; } = "";
     public string PaymentStatus { get; set; } = "";
@@ -138,8 +140,9 @@ public class OrderDocumentDto
     public List<OrderDocumentPaymentDto> Payments { get; set; } = [];
     public decimal Paid => Payments.Sum(x => x.Amount);
     public decimal Remaining => Math.Max(0, Total - Paid);
-    public string InvoiceNumber => $"HD-{Id:D6}";
-    public string ContractNumber => $"HDMX-{Id:D6}";
+    private string? invoiceNumber,contractNumber;
+    public string InvoiceNumber { get=>invoiceNumber??$"HD-{Id:D6}"; set=>invoiceNumber=value; }
+    public string ContractNumber { get=>contractNumber??$"HDMX-{Id:D6}"; set=>contractNumber=value; }
 }
 public record OrderDocumentItemDto(string Code,string Name,int Year,int Quantity,decimal UnitPrice);
 public record OrderDocumentPaymentDto(decimal Amount,string Reference,DateTimeOffset At);

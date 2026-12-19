@@ -160,6 +160,11 @@ public class CatalogMirrorTests
                 Assert.Null(customer.UserName);
                 Assert.Null(customer.Email);
                 Assert.Equal("Keep unrelated account", (await verify.Users.SingleAsync(x => x.Id == "local-only")).FullName);
+                Assert.Equal("Paid",(await verify.Invoices.SingleAsync()).PaymentStatus);
+                Assert.Equal(600000000.12m,(await verify.Invoices.SingleAsync()).PaidAmount);
+                Assert.Equal("HDMX-000501",(await verify.PurchaseContracts.SingleAsync()).Number);
+                Assert.Equal("Xe lúc lập chứng từ",(await verify.InvoiceItems.SingleAsync()).Name);
+                Assert.Equal("Xe lúc lập chứng từ",(await verify.PurchaseContractItems.SingleAsync()).Name);
             }
             await using (var target = Open())
             {
@@ -177,6 +182,8 @@ public class CatalogMirrorTests
                 Assert.Single(captured.Orders);
                 Assert.Equal(3, captured.OrderHistories.Count);
                 Assert.Single(captured.Payments);
+                Assert.Single(captured.Invoices);Assert.Single(captured.InvoiceItems);
+                Assert.Single(captured.PurchaseContracts);Assert.Single(captured.PurchaseContractItems);
             }
 
             // Fail at the last table, after the order/profile/history writes, to verify full rollback.
@@ -324,7 +331,13 @@ public class CatalogMirrorTests
                 new OrderHistory { Id = 702, OrderId = 501, ActorId = "existing-sales", Status = "Confirmed", At = at.AddHours(1) },
                 new OrderHistory { Id = 703, OrderId = 501, ActorId = "actor-new", Status = "Completed", Note = "Đã hoàn tất", At = at.AddHours(2) }
             ] : [new OrderHistory { Id = 701, OrderId = 501, ActorId = "customer-new", Status = "Pending", At = at }],
-            Payments = completed ? [new Payment { Id = 801, OrderId = 501, Amount = 600000000.12m, Reference = "MIRROR-ORDER-PAYMENT", ConfirmedById = "existing-sales", At = at.AddHours(1) }] : []
+            Payments = completed ? [new Payment { Id = 801, OrderId = 501, Amount = 600000000.12m, Reference = "MIRROR-ORDER-PAYMENT", ConfirmedById = "existing-sales", At = at.AddHours(1) }] : [],
+            Invoices = [new Invoice { Id=501,OrderId=501,Number="HD-000501",CreatedAt=at,CustomerName="Khách mua xe",Total=600000000.12m,
+                PaidAmount=completed?600000000.12m:0,OrderStatus=completed?"Completed":"Pending",PaymentStatus=completed?"Paid":"Unpaid" }],
+            PurchaseContracts = [new PurchaseContract { Id=501,OrderId=501,Number="HDMX-000501",CreatedAt=at,CustomerName="Khách mua xe",Total=600000000.12m,
+                Status=completed?"Completed":"Pending",CompletedAt=completed?at.AddHours(2):null }],
+            InvoiceItems = [new InvoiceItem { Id=601,InvoiceId=501,Code="TEST",Name="Xe lúc lập chứng từ",Year=2026,Quantity=1,UnitPrice=600000000.12m }],
+            PurchaseContractItems = [new PurchaseContractItem { Id=601,PurchaseContractId=501,Code="TEST",Name="Xe lúc lập chứng từ",Year=2026,Quantity=1,UnitPrice=600000000.12m }]
         };
     }
 

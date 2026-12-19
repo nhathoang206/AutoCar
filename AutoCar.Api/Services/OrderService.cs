@@ -42,6 +42,7 @@ public class OrderService(AppDbContext db)
         o.History.Add(new(){ActorId=actor,Status=o.Status,Note=$"Cập nhật thời hạn: thanh toán {Day(o.PaymentDueAt)}; giao xe {Day(o.DeliveryDueAt)}; bảo hành {(o.WarrantyMonths.HasValue?o.WarrantyMonths+" tháng":"Chưa thỏa thuận")}."});
         db.Notifications.Add(new(){UserId=o.UserId,Message=$"Đơn #{id}: đã cập nhật thời hạn thanh toán, giao xe và bảo hành. Xem tại Hóa đơn & hợp đồng."});
         db.AuditLogs.Add(new(){ActorId=actor,Action="OrderTerms",Resource=$"Order/{id}"});
+        await OrderDocumentRecords.Synchronize(db,o);
         await db.SaveChangesAsync();
     }
     public async Task<Order> Create(string uid,OrderInput i)
@@ -54,6 +55,7 @@ public class OrderService(AppDbContext db)
         var o=new Order{UserId=uid,Total=c.Price*i.Quantity,Note=i.Note,Items=[new(){CarVariantId=c.Id,Quantity=i.Quantity,UnitPrice=c.Price}],History=[new(){Status="Pending",ActorId=uid,Note="Tạo yêu cầu đặt xe; chưa giữ tồn kho."}]};
         await using var tx=await db.Database.BeginTransactionAsync();
         db.Orders.Add(o);await db.SaveChangesAsync();
+        await OrderDocumentRecords.Synchronize(db,o);
         db.Notifications.AddRange(admins.Select(adminId=>StaffOrderNotifications.NewOrder(adminId,o.Id)));
         await db.SaveChangesAsync();await tx.CommitAsync();return o;
     }
@@ -91,6 +93,7 @@ public class OrderService(AppDbContext db)
         o.History.Add(new(){ActorId=actor,Status=o.Status,Note=input.Note});
         db.Notifications.Add(new(){UserId=o.UserId,Message=$"Đơn #{id}: {o.Status}. {input.Note}"});
         db.AuditLogs.Add(new(){ActorId=actor,Action="OrderStatus",Resource=$"Order/{id}/{o.Status}"});
+        await OrderDocumentRecords.Synchronize(db,o);
         await db.SaveChangesAsync();await tx.CommitAsync();
     }
     public async Task Pay(int id,PaymentInput i,string actor)
@@ -104,6 +107,7 @@ public class OrderService(AppDbContext db)
         o.PaymentStatus=paid+i.Amount==o.Total?"Paid":"Partial";
         o.History.Add(new(){ActorId=actor,Status=o.Status,Note=$"Xác nhận chuyển khoản thủ công: {i.Amount:N0} VNĐ"});
         db.AuditLogs.Add(new(){ActorId=actor,Action="ManualPayment",Resource=$"Order/{id}"});
+        await OrderDocumentRecords.Synchronize(db,o);
         await db.SaveChangesAsync();await tx.CommitAsync();
     }
 }

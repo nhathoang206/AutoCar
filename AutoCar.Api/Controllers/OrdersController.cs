@@ -33,23 +33,19 @@ public class OrdersController(AppDbContext db,OrderService service) : Controller
     [ResponseCache(NoStore=true,Location=ResponseCacheLocation.None)]
     public async Task<IActionResult> Documents(int id)
     {
-        var o=await Accessible.AsNoTracking().Include(x=>x.User)
-            .Include(x=>x.Items).ThenInclude(x=>x.CarVariant.CarModel.Brand)
-            .Include(x=>x.Payments).SingleOrDefaultAsync(x=>x.Id==id);
-        if(o==null)return NotFound();
-        return Ok(new OrderDocumentDto {
-            Id=o.Id,Status=o.Status,PaymentStatus=o.PaymentStatus,Total=o.Total,
-            CreatedAt=o.CreatedAt,CompletedAt=o.CompletedAt,PaymentDueAt=o.PaymentDueAt,
-            DeliveryDueAt=o.DeliveryDueAt,WarrantyMonths=o.WarrantyMonths,
-            Customer=o.User.FullName,Email=o.User.Email,Phone=o.User.PhoneNumber,Address=o.User.Address,
-            Note=o.Note,RowVersion=Convert.ToBase64String(o.RowVersion),
-            Items=o.Items.OrderBy(x=>x.Id).Select(x=>new OrderDocumentItemDto(x.CarVariant.Code,
-                x.CarVariant.CarModel.Brand.Name+" "+x.CarVariant.CarModel.Name+" "+x.CarVariant.Name,
-                x.CarVariant.Year,x.Quantity,x.UnitPrice)).ToList(),
-            Payments=o.Payments.OrderBy(x=>x.At).ThenBy(x=>x.Id)
-                .Select(x=>new OrderDocumentPaymentDto(x.Amount,x.Reference,x.At)).ToList()
-        });
+        var order=await Accessible.AsNoTracking().SingleOrDefaultAsync(x=>x.Id==id);
+        return order==null?NotFound():Ok(await OrderDocumentRecords.Read(db,order));
     }
+    [HttpGet("{id:int}/invoice"),Authorize(Roles="Admin,Sales,Customer")]
+    [ResponseCache(NoStore=true,Location=ResponseCacheLocation.None)]
+    public async Task<IActionResult> Invoice(int id)
+    {
+        var order=await Accessible.AsNoTracking().SingleOrDefaultAsync(x=>x.Id==id);
+        return order==null?NotFound():Ok(await OrderDocumentRecords.Read(db,order,useInvoice:true));
+    }
+    [HttpGet("{id:int}/contract"),Authorize(Roles="Admin,Sales,Customer")]
+    [ResponseCache(NoStore=true,Location=ResponseCacheLocation.None)]
+    public Task<IActionResult> Contract(int id)=>Documents(id);
     [HttpPut("{id:int}/terms"),Authorize(Roles="Admin")]
     public async Task<IActionResult> Terms(int id,OrderTermsInput input)
     {
