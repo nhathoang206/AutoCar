@@ -464,9 +464,9 @@ GET chi tiết **xe thứ hai** để lấy hai version mới, rồi điền ID 
 
 Kỳ vọng **204**; GET chi tiết xe thứ hai trả giá mới `710000000` và tên mới. Các số ID/version minh họa vẫn phải thay như các bước trước.
 
-### `DELETE /api/Cars/{id}` (Admin ẩn xe, giữ dữ liệu liên quan)
+### `DELETE /api/Cars/{id}` (Admin xóa hẳn xe chưa có giao dịch)
 
-Để kiểm tra ngay, dùng ID **xe thứ hai**. Không có body. Kỳ vọng **204**, `isVisible=false`. Bỏ Authorize, GET chi tiết xe thứ hai cần trả **404**. Admin vẫn xem được xe ẩn; trong danh sách phải bật `IncludeHidden=true`. Giữ xe chính còn hiện cho các bước nghiệp vụ tiếp theo.
+Để kiểm tra ngay, dùng ID **xe thứ hai**. Không có body. Kỳ vọng **204**: bản ghi xe, tồn kho, liên kết ảnh, yêu thích và đánh giá được xóa khỏi database đang kết nối (Supabase khi dùng PostgreSQL). GET chi tiết trả **404** kể cả Admin; danh sách với `IncludeHidden=true` cũng không còn xe. File ảnh trong Storage không tự xóa. Xe đã có đơn hàng, lịch lái thử hoặc yêu cầu tư vấn trả **409** và giữ nguyên dữ liệu; muốn ẩn xe đó, dùng PUT với `isVisible=false` và hai version mới nhất. Giữ xe chính còn hiện cho các bước nghiệp vụ tiếp theo.
 
 ## 9. API yêu thích
 
@@ -882,9 +882,9 @@ Sau khi đã kiểm tra Web/mirror/báo cáo:
 
 1. Dùng Admin, GET chi tiết xe QA chính để lấy hai version mới; PUT **toàn bộ body xe đang có**, giữ nguyên tồn kho hiện tại sau các đơn hàng, chỉ thay `images=[]`. Không đặt lại stock thành 5 vì đã có đơn mua hoàn tất.
 2. DELETE file ảnh A bằng tên thật, kỳ vọng **204** vì không còn xe/hãng tham chiếu. Chỉ xóa ảnh QA do đợt này upload.
-3. DELETE xe QA chính: kỳ vọng **204**, xe chuyển thành ẩn, lịch sử đơn vẫn được giữ. Xe alias đã được ẩn ở phần 8.
+3. DELETE xe QA chính: kỳ vọng **409** vì xe có đơn/lịch/tư vấn. Để ẩn, GET lấy hai version mới rồi PUT toàn bộ thông tin với `isVisible=false`, giữ tồn kho hiện tại. Xe alias đã bị xóa hẳn ở phần 8.
 4. DELETE hãng QA chính: hãng đã có dòng xe nên được ẩn (`isActive=false`), không bị xóa vật lý. Admin GET chi tiết còn đọc được, danh sách công khai bỏ hãng này.
-5. GET danh sách xe bằng Admin với `IncludeHidden=true` để đối chiếu hai xe QA vẫn còn dữ liệu. Mirror sẽ cập nhật các trạng thái ẩn và thay đổi ảnh sang SQL Server.
+5. GET danh sách xe bằng Admin với `IncludeHidden=true`: xe QA chính vẫn còn nhưng đã ẩn; xe alias không còn. Mirror cập nhật trạng thái ẩn và thay đổi ảnh; các xe đã xóa hẳn ở Supabase có thể vẫn còn trong bản sao SQL Server vì mirror không xóa bản ghi vắng ở nguồn.
 6. Đặt lại quyền tài khoản Sales QA thành `Customer` bằng API quản lý user nếu không dùng tiếp; thao tác này thu hồi phiên Sales. Các tài khoản, đơn và lịch QA không có API xóa vật lý trong bộ endpoint hiện tại; giữ lại cùng mã đợt để phân biệt lịch sử kiểm thử.
 
 ## 16. Checklist đủ 65 thao tác trong Swagger
@@ -916,7 +916,7 @@ Sau khi đã kiểm tra Web/mirror/báo cáo:
 | [ ] | `GET /api/Cars/{id}` (Xem chi tiết và version của xe) | Công khai hoặc Admin với xe ẩn | 200 |
 | [ ] | `POST /api/Cars` (Thêm xe QA chính) | Admin | 201 |
 | [ ] | `PUT /api/Cars/{id}` (Sửa xe, tồn kho và ảnh) | Admin | 204 |
-| [ ] | `DELETE /api/Cars/{id}` (Ẩn xe QA) | Admin | 204 |
+| [ ] | `DELETE /api/Cars/{id}` (Xóa hẳn xe QA chưa có giao dịch) | Admin | 204; có giao dịch → 409 |
 | [ ] | `GET /api/car-variants` (Đọc xe qua đường dẫn phiên bản) | Công khai | 200 |
 | [ ] | `POST /api/car-variants` (Thêm xe QA qua đường dẫn phiên bản) | Admin | 201 |
 | [ ] | `PUT /api/car-variants/{id}` (Sửa xe qua đường dẫn phiên bản) | Admin | 204 |

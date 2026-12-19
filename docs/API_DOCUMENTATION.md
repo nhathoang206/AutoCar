@@ -44,7 +44,7 @@ Web MVC không trả TokenDto ra JavaScript: server gọi login, giữ token tro
 | GET /cars/{id} | Public | CarDto; ẩn chỉ Admin xem; tăng Views |
 | POST /cars | Admin | 201 CarDto và Location |
 | PUT /cars/{id} | Admin | 204; bắt buộc rowVersion và inventoryVersion |
-| DELETE /cars/{id} | Admin | 204; soft hide |
+| DELETE /cars/{id} | Admin | 204; xóa hẳn xe, tồn kho, liên kết ảnh, yêu thích và đánh giá; 409 nếu có đơn/lịch lái thử/tư vấn |
 | GET /car-models | Public | danh sách ModelDto |
 | POST /car-models | Admin | brandId, name →201 |
 | PUT /car-models/{id} | Admin | brandId, name →204 |

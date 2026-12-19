@@ -52,7 +52,7 @@ Ngày thực hiện: 30/10/2026. Phân biệt kiểm tra mã/schema, HTTP không
 | 2 | GET car id |200 đúng ID | Chưa chạy SQL |
 | 3 | POST brand/car Admin |201, lưu SQL | Chưa chạy SQL |
 | 4 | PUT brand/car |204, GET thấy thay đổi | Chưa chạy SQL |
-| 5 | DELETE | hãng trống xóa; hãng có xe vô hiệu; xe ẩn | Chưa chạy SQL |
+| 5 | DELETE | hãng trống xóa; hãng có xe vô hiệu; xe xóa hẳn; có đơn/lịch/tư vấn trả 409 | CarDeletionTests đạt trên LocalDB; xóa thực qua API/Supabase đạt 19/12/2026 |
 | 6 | ID thiếu |404 | Chưa chạy SQL; route không tồn tại404 đã smoke |
 | 7 | Input sai |400 | Đã smoke registration; DTO car đã unit; POST car live chưa chạy |
 | 8 | Anonymous gọi protected |401 | Đã smoke orders/dashboard/brands POST |
@@ -86,6 +86,13 @@ Ghi lại ID/Code/OrderId, tắt API/Web, khởi động lại cùng connection 
 ## Visual/responsive (chưa chạy)
 
 Desktop1440, tablet768, mobile390: header/mobile menu, hero, card grid, filter, gallery, modal, form validation, compare table scroll, sidebar admin, status badges, Chart.js empty state, ảnh không vỡ. Kiểm tra keyboard focus/labels/dialog và reduced motion. Hiện CSS breakpoint/alt/aria đã có; chưa thay thế được quan sát trên browser.
+
+## Kiểm thử xóa cứng xe ngày 19/12/2026
+
+- `CarDeletionTests` chạy trên database LocalDB riêng: xóa xe hiện/ẩn cùng tồn kho, liên kết ảnh, yêu thích, đánh giá; giữ xe khác và hãng/dòng; chặn riêng từng trường hợp có đơn, lịch lái thử, tư vấn với 409 và giữ nguyên dữ liệu; ID không tồn tại trả 404. Database kiểm thử đã được dọn.
+- Bộ test mặc định: 46 đạt, 4 test cần database riêng được bỏ qua. Test xóa LocalDB ở trên chạy riêng và đạt. Test PostgreSQL cục bộ chưa chạy vì chưa có server kiểm thử riêng.
+- API bản mới chạy tạm ở cổng 5181, cùng Supabase với API 5180: 16 kiểm tra đạt. Tạo xe thử ẩn, xác nhận API 5180 đọc được; DELETE bằng Admin trả 204; cả hai API trả 404 cho Admin và không tìm thấy kể cả `IncludeHidden=true`; tạo lại cùng mã thành công, chứng minh bản ghi đã xóa vật lý. DELETE không token trả 401, xóa lại trả 404. Cả hai xe thử đã được xóa, các phiên đăng nhập thử đã đóng; API tạm đã dừng.
+- Script `Test-Integration.ps1` đã cập nhật để kỳ vọng 409 cho xe có giao dịch và ẩn bằng PUT. Đã kiểm tra cú pháp; chưa chạy lại toàn bộ luồng đơn hàng/MVC trong đợt này.
 
 ## Lỗi đã xử lý trong triển khai
 

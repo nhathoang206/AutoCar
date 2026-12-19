@@ -49,4 +49,21 @@ public class CarService(AppDbContext db)
         c.Apply(i);c.Inventory.Stock=i.Stock;db.CarImages.RemoveRange(c.Images);
         c.Images=i.Images.Select((url,n)=>new CarImage{Url=url,SortOrder=n}).ToList();await db.SaveChangesAsync();
     }
+    public async Task Delete(int id)
+    {
+        var car=await Find(id,true);
+        if(await db.OrderItems.AnyAsync(x=>x.CarVariantId==id)||
+           await db.TestDriveBookings.AnyAsync(x=>x.CarVariantId==id)||
+           await db.QuoteRequests.AnyAsync(x=>x.CarVariantId==id))
+            throw new BusinessException(409,"Không thể xóa xe đã có đơn hàng, lịch lái thử hoặc yêu cầu tư vấn. Hãy sửa xe và tắt hiển thị trên showroom.");
+
+        db.Favorites.RemoveRange(await db.Favorites.Where(x=>x.CarVariantId==id).ToListAsync());
+        db.Reviews.RemoveRange(await db.Reviews.Where(x=>x.CarVariantId==id).ToListAsync());
+        db.CarImages.RemoveRange(car.Images);
+        db.CarInventories.Remove(car.Inventory);
+        db.CarVariants.Remove(car);
+        // One SaveChanges transaction removes the dependents and car atomically.
+        // Foreign keys also reject any business records created after the checks above.
+        await db.SaveChangesAsync();
+    }
 }

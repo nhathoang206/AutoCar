@@ -27,5 +27,5 @@ public class CarsController(CarService cars,AppDbContext db) : ControllerBase
     [HttpPut("{id:int}"),Authorize(Roles="Admin")]
     public async Task<IActionResult> Update(int id,CarInput input){await cars.Update(id,input);return NoContent();}
     [HttpDelete("{id:int}"),Authorize(Roles="Admin")]
-    public async Task<IActionResult> Delete(int id){var c=await cars.Find(id,true);c.IsVisible=false;await db.SaveChangesAsync();return NoContent();}
+    public async Task<IActionResult> Delete(int id){await cars.Delete(id);return NoContent();}
 }

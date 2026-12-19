@@ -19,7 +19,7 @@ Web / Swagger → AutoCar.Api → Supabase PostgreSQL (dữ liệu chính)
 - Sửa tên, mã, giá, thông số xe, tồn kho, ảnh hoặc ẩn/hiện trên Web/API sẽ được phản ánh vào SQL Server.
 - Gỡ/thay ảnh của xe trên Supabase sẽ gỡ/thay bản ghi ảnh tương ứng trong bản sao SQL Server. File ảnh vẫn ở Supabase Storage; SQL chỉ lưu đường dẫn `/uploads/...`.
 - Không đồng bộ tài khoản, mật khẩu, quyền, phiên đăng nhập, đơn hàng, thanh toán hoặc các bảng khác.
-- Không xóa xe/hãng/dòng xe chỉ vì chúng vắng trong nguồn. API xóa xe hiện tại là **ẩn xe**, nên `IsVisible=false` được đồng bộ. Các bản ghi riêng chỉ có ở SQL Server được giữ lại.
+- Không xóa xe/hãng/dòng xe chỉ vì chúng vắng trong nguồn. DELETE xe xóa hẳn ở Supabase, nhưng bản ghi cũ trong SQL Server vẫn được giữ lại. Muốn ẩn ở cả nguồn và bản sao, dùng PUT `IsVisible=false`; trạng thái này được đồng bộ. Các bản ghi riêng chỉ có ở SQL Server được giữ lại.
 - Supabase là nguồn quyết định cho các ID danh mục đang có trên Cloud. Không sửa những bản ghi đó trực tiếp trong SSMS: chu kỳ kế tiếp sẽ cập nhật lại theo Supabase. Đây không phải cơ chế đồng bộ hai chiều, sao lưu đầy đủ hoặc lịch sử mọi lần thay đổi.
 
 Mỗi chu kỳ dùng một snapshot đọc nhất quán trên Supabase và một transaction ghi trên SQL Server. Nếu một bước lỗi, transaction SQL Server được rollback. Khóa ứng dụng SQL Server ngăn hai API ghi cùng bản sao đồng thời; nguồn chỉ được đọc sau khi lấy khóa để tránh bản cũ ghi đè bản mới. Khối lượng đọc tăng theo kích thước danh mục, vì vậy điều chỉnh chu kỳ nếu dữ liệu lớn.

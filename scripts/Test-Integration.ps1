@@ -85,11 +85,17 @@ try {
         $state=Call-Api GET "orders/$($raceOrder.id)" $null $a
         if($state.status -eq 'Confirmed'){Call-Api PUT "orders/$($raceOrder.id)/status" @{status='Cancelled'} $a 204 | Out-Null}
     }
-    Call-Api DELETE "cars/$($raceCar.id)" $null $a 204 | Out-Null
+    Call-Api DELETE "cars/$($raceCar.id)" $null $a 409 | Out-Null
+    $raceCarData=Call-Api GET "cars/$($raceCar.id)" $null $a
+    $raceCarData.isVisible=$false
+    Call-Api PUT "cars/$($raceCar.id)" $raceCarData $a 204 | Out-Null
     Call-Api POST 'test-drive-bookings' @{carId=$car.id;scheduledAt=[DateTimeOffset]::UtcNow.AddDays(2).ToString('O');phone='0900000000'} $c 201 | Out-Null
     Call-Api POST 'quote-requests' @{carId=$car.id;phone='0900000000';message='QA quote'} $c 201 | Out-Null
     Call-Api POST 'reviews' @{carId=$car.id;rating=5;comment='QA completed purchase review'} $c 201 | Out-Null
-    Call-Api DELETE "cars/$($car.id)" $null $a 204 | Out-Null
+    Call-Api DELETE "cars/$($car.id)" $null $a 409 | Out-Null
+    $hideCarData=Call-Api GET "cars/$($car.id)" $null $a
+    $hideCarData.isVisible=$false
+    Call-Api PUT "cars/$($car.id)" $hideCarData $a 204 | Out-Null
     Call-Api GET "cars/$($car.id)" $null '' 404 | Out-Null
     $rotated=Call-Api POST 'auth/refresh' @{refreshToken=$customer.refreshToken}
     Call-Api POST 'auth/refresh' @{refreshToken=$customer.refreshToken} '' 401 | Out-Null

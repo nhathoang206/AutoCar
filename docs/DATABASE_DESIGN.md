@@ -30,7 +30,7 @@ Nguồn schema duy nhất: `AutoCar.Api/Data/AppDbContext.cs` và `AutoCar.Api/M
 
 Identity stores hiện thực các interface của ASP.NET Core Identity bằng EF. Không triển khai external login, claims tùy biến, 2FA hay email token provider; vì vậy không tạo các bảng Identity phụ chưa sử dụng. Mật khẩu do Identity `PasswordHasher` quản lý, không lưu plaintext.
 
-Mọi quan hệ dùng `Restrict`. Không xóa dữ liệu đơn hàng khi xóa/ẩn xe. Hãng đã có dòng xe được vô hiệu hóa; xe được ẩn. Số tiền dùng `decimal(18,2)`. Thời điểm dùng `DateTimeOffset` UTC, hiển thị giờ Việt Nam theo client; báo cáo tháng chuyển UTC+7. Index gồm giá/hiển thị, năm/kiểu dáng, trạng thái/ngày đơn, nhân viên/thời gian lịch hẹn và các unique keys.
+Mọi quan hệ dùng `Restrict`. DELETE xe xóa hẳn bản ghi xe, tồn kho, liên kết ảnh, yêu thích và đánh giá trong một transaction; không tự xóa file ảnh. Xe có đơn hàng, lịch lái thử hoặc yêu cầu tư vấn bị chặn với 409, có thể ẩn bằng PUT `isVisible=false`. Hãng đã có dòng xe được vô hiệu hóa. Số tiền dùng `decimal(18,2)`. Thời điểm dùng `DateTimeOffset` UTC, hiển thị giờ Việt Nam theo client; báo cáo tháng chuyển UTC+7. Index gồm giá/hiển thị, năm/kiểu dáng, trạng thái/ngày đơn, nhân viên/thời gian lịch hẹn và các unique keys.
 
 ## ERD
 

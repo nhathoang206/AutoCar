@@ -31,7 +31,7 @@ flowchart LR
 
 ### UC01 – CRUD xe
 
-Admin đã đăng nhập → chọn dòng xe → nhập thông tin/ảnh/stock → MVC gateway gửi POST/PUT có CSRF → API kiểm role và DTO → CarService kiểm FK, ảnh upload và version → EF lưu SQL → API 201/204 → UI tải lại danh sách. Sửa form cũ trả 409; sai dữ liệu 400; ID thiếu 404. DELETE ẩn xe để bảo toàn giao dịch.
+Admin đã đăng nhập → chọn dòng xe → nhập thông tin/ảnh/stock → MVC gateway gửi POST/PUT có CSRF → API kiểm role và DTO → CarService kiểm FK, ảnh upload và version → EF lưu SQL → API 201/204 → UI tải lại danh sách. Sửa form cũ trả 409; sai dữ liệu 400; ID thiếu 404. DELETE xóa hẳn xe cùng tồn kho, liên kết ảnh, yêu thích và đánh giá; xe có đơn/lịch lái thử/tư vấn trả 409. Muốn ẩn xe có giao dịch, sửa `isVisible=false` bằng PUT.
 
 ### UC02 – Đặt xe và xác nhận
 
