@@ -14,8 +14,31 @@ public class GatewayController(AutoCarClient api) : Controller
         if(Request.Method!="GET")
         {
             // Global AutoValidateAntiforgeryToken validates all non-GET gateway calls.
-            content=new StreamContent(Request.Body);content.Headers.ContentType=System.Net.Http.Headers.MediaTypeHeaderValue.Parse(Request.ContentType??"application/json");
+            if(Request.HasFormContentType)
+            {
+                // MVC may already have consumed the request body while binding form values.
+                // Rebuild multipart from the parsed form instead of forwarding an exhausted stream.
+                var form=await Request.ReadFormAsync(Request.HttpContext.RequestAborted);
+                var multipart=new MultipartFormDataContent();
+                content=multipart;
+                foreach(var field in form)
+                    foreach(var value in field.Value)
+                        multipart.Add(new StringContent(value??""),field.Key);
+                foreach(var file in form.Files)
+                {
+                    var part=new StreamContent(file.OpenReadStream());
+                    if(System.Net.Http.Headers.MediaTypeHeaderValue.TryParse(file.ContentType,out var type))
+                        part.Headers.ContentType=type;
+                    multipart.Add(part,file.Name,file.FileName);
+                }
+            }
+            else
+            {
+                content=new StreamContent(Request.Body);
+                content.Headers.ContentType=System.Net.Http.Headers.MediaTypeHeaderValue.Parse(Request.ContentType??"application/json");
+            }
         }
+        using var forwardedContent=content;
         try
         {
             using var response=await api.Send(new HttpMethod(Request.Method),path+Request.QueryString,content);

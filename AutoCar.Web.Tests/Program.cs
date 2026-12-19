@@ -61,6 +61,7 @@ foreach (var test in new[] { "missing-model", "offline", "empty-response" }) {
     Console.WriteLine($"{(pass ? "PASS" : "FAIL")} Local AI {test} gives setup guidance");
     if (!pass) failed++;
 }
+failed += await UploadGatewayChecks.Run();
 Environment.ExitCode = failed == 0 ? 0 : 1;
 
 static ChatController Create(HttpMessageHandler provider, string name = "OpenAI")
